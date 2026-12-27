@@ -1,1 +1,96 @@
-# kelantan360
+# Kelantan 360
+
+Laman langsung: https://ez-my.github.io/kelantan360/
+
+Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat pada peta, terbang masuk dengan dron, kemudian berdiri di dalamnya dan pandang 360 darjah.
+
+## Apa yang ada
+
+* Dua puluh tempat. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang dan Gua Musang.
+* Mod **Dron** dan **Berdiri 360**, tiga titik berdiri bagi setiap tempat, dengan nota yang boleh ditekan.
+* Masa dalam sehari, hujan monsun, dan pilihan ikut waktu serta cuaca Kelantan sekarang (Open Meteo).
+* Bunyi latar yang ikut tempat, waktu, hujan dan dron: pasar, kedai makan, kuali, ombak, air terjun, burung, cengkerik dan jalan raya. Bermula selepas sentuhan pertama, dan boleh dimatikan dengan butang bunyi.
+* Panduan: status semasa, waktu, bayaran, adab, tip, foto sebenar, arah Google Maps dan Waze.
+* **Makan** pada peta 3D yang sama: 26 hidangan dan kuih sebagai model 3D yang boleh dipusing, serta 32 tempat makan. Terbang ke gerai, berdiri 360 di depan kaunter, kemudian tekan hidangan untuk melihatnya dari dekat. Ada waktu, kandungan lazim dan arah Google Maps, dan gerai boleh dimasukkan ke dalam jadual.
+* Pautan ke Google Street View, dan ruang untuk foto 360 sebenar bagi setiap tempat. Lihat [Tambah foto 360 sebenar](#tambah-foto-360-sebenar).
+* **Rancang percutian**: mula dari stesen ECRL Tunjong atau Pasir Puteh, atau dengan kereta dari kawasan menginap, hotel sendiri atau lokasi semasa. Aplikasi membina jadual satu hingga empat hari mengikut minat, menyusun laluan terbaik, dan mengambil kira waktu buka, solat, makan, orang ramai dan trafik. Boleh disalin atau dihantar melalui WhatsApp.
+* **Keadaan dijangka**: anggaran orang ramai dan trafik bagi setiap tempat mengikut cuti umum, cuti sekolah, hari, jam dan hujan, serta amaran cuaca rasmi MET Malaysia dan pautan trafik langsung.
+* Bahasa Melayu dan Inggeris.
+
+## Jalankan
+
+Tiada langkah binaan. Hidangkan folder ini dengan mana mana pelayan statik:
+
+```
+python3 -m http.server 8000
+```
+
+Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
+
+## Tambah foto 360 sebenar
+
+Rakam dengan kamera 360 seperti Insta360 atau Ricoh Theta, kemudian eksport sebagai JPG nisbah 2:1 daripada aplikasi kamera itu.
+
+1. Buka satu tempat dalam aplikasi, tekan **Panduan**, kemudian **Tambah foto 360**. Boleh pilih beberapa foto sekali gus.
+2. Beri nama pada foto. Jika kompas tidak betul, tekan **Utara**, pandang ke arah utara dalam foto, kemudian tekan **Ini utara**.
+3. Pada peringkat ini foto hanya ada dalam peranti anda.
+
+Untuk paparkan kepada semua pengguna:
+
+1. Buka **Kongsi dengan semua pengguna** dalam panduan dan tekan **Muat turun ZIP**.
+2. Buka ZIP itu. Di dalamnya ada satu folder bernama `pano`.
+3. Di GitHub, buka repo ini, pilih **Add file**, kemudian **Upload files**, dan seret folder `pano` itu ke halaman tersebut. Tekan **Commit changes**.
+
+ZIP itu sudah menggabungkan senarai foto yang sedia ada dalam laman. Jika dua orang menghantar ZIP, muat naik satu dahulu, kemudian orang kedua perlu muat semula aplikasi dan sediakan ZIP baharu supaya senarai pertama tidak hilang.
+
+Boleh juga disunting sendiri dalam `pano/senarai.json`:
+
+```json
+"istana-jahar": [
+  { "f": "istana-jahar/balai.jpg", "nama": ["Balai utama", "Main hall"], "arah": 90, "oleh": "Nama jurugambar" }
+]
+```
+
+`f` ialah fail di dalam folder `pano`. `arah` ialah arah kompas di tengah gambar, 0 untuk utara dan 90 untuk timur, atau `null` jika tidak pasti. Lebar 6144 piksel sudah memadai. Gunakan hanya foto milik sendiri atau yang ada kebenaran, dan elakkan wajah orang yang tidak mahu dipaparkan.
+
+## Susunan fail
+
+| Fail | Kandungan |
+| --- | --- |
+| `js/places.js` | Semua teks panduan, titik berdiri, fakta dan sumber. Kemas kini di sini. |
+| `js/food.js` | Hidangan, kuih, gerai, waktu dan sumber. Kemas kini di sini apabila gerai pindah atau tutup. |
+| `js/food3d.js`, `img/food/` | Model 3D setiap hidangan, dan gambar kecil yang dihasilkan daripada model itu |
+| `js/spots.js`, `js/stalls.js` | Jenis kedai, sudut pandang dan binaan 3D setiap tempat makan |
+| `js/sound.js`, `audio/` | Pemain bunyi dan sepuluh gelung bunyi, dijana oleh `tools/build_sound.py` |
+| `js/crowd.js` | Cuti, musim, acara, dan model anggaran orang ramai serta trafik. Tambah cuti tahun baharu di sini. |
+| `js/planner.js`, `js/starts.js` | Penyusun percutian, stesen ECRL dan kawasan menginap |
+| `js/legs.js` | Jarak dan masa memandu antara semua tempat dan gerai |
+| `js/photos.js` | Senarai foto, pengarang dan lesen |
+| `js/pano.js`, `pano/` | Foto 360 sebenar: simpanan, senarai dan eksport ZIP |
+| `js/landmarks.js`, `js/landmarks2.js`, `js/landmarks3.js` | Model 3D setiap mercu tanda |
+| `js/world.js`, `js/sky.js`, `js/core.js` | Bandar, langit, cuaca, bahan dan kesan imbasan |
+| `js/engine.js` | Kamera, peralihan dan gelung paparan |
+| `js/main.js` | Antara muka |
+| `data/` | Data peta yang sudah diproses oleh `tools/build_data.py` |
+
+## Ketepatan
+
+Bangunan, jalan, sungai dan rupa bumi mengikut data peta sebenar. Mercu tanda dibina semula berpandukan foto, jadi butiran kecil mungkin berbeza. Ini bukan imej langsung. Fakta disemak pada 26 Disember 2026 dan perlu disahkan semula sebelum membawa tetamu. Waktu gerai datang daripada artikel dan media, bukan daripada gerai sendiri. 
+
+Tempat makan dalam 3D ialah gambaran. Ia dibina mengikut jenis kedai dan hidangan yang dijual, bukan mengikut rupa sebenar premis, dan perkara ini dinyatakan dalam aplikasi. Kedudukan gerai di peta dianggar pada peringkat jalan atau kampung, jadi gunakan Google Maps untuk arah tepat. Foto 360 sebenar boleh ditambah bagi setiap gerai dengan cara yang sama seperti tempat lawatan, menggunakan kunci seperti `makan-lieniey`. Model makanan ialah lukisan 3D, bukan foto.
+
+Bilangan orang dan tahap trafik ialah anggaran model, bukan kiraan langsung. Tiada sumber awam yang mengira orang di tempat tempat ini. Pekali cuti berpandukan laporan akhbar tentang Pasar Payang, dan jumlah asas setiap tempat ialah andaian yang boleh diubah dalam `js/crowd.js`. Data cuti meliputi sehingga 31 Disember 2027, dan tarikh yang bergantung pada anak bulan boleh berubah.
+
+Semua bunyi disintesis dengan kod, bukan dirakam di tempat sebenar. Suara orang ramai tidak mengandungi perkataan sebenar.
+
+## Kredit
+
+* Data peta © OpenStreetMap contributors, ODbL
+* Microsoft Global ML Building Footprints, ODbL
+* Ketinggian: Terrain Tiles, Mapzen dan AWS Open Data
+* Masa memandu: OSRM
+* Amaran dan ramalan cuaca: MET Malaysia melalui data.gov.my
+* Carian hotel: Nominatim, OpenStreetMap
+* Cuaca: Open Meteo, CC BY 4.0
+* Foto: Wikimedia Commons, pengarang dan lesen dalam `js/photos.js`
+* three.js (MIT) dan fon Red Hat (SIL OFL), lesen dalam `vendor/`
