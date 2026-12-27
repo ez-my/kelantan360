@@ -13,6 +13,7 @@ import * as N from './landmarks3.js';
 import { PLACES } from './places.js';
 import { SPOTS } from './food.js';
 import { asPlace } from './spots.js';
+import { buildDistricts, dstOf, DK } from './daerah.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, lerp = (a, b, t) => a + (b - a) * t;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -48,35 +49,55 @@ export class Engine {
     document.addEventListener('visibilitychange', () => { this.last = 0; });
   }
   start() { this.r.setAnimationLoop((t) => this.frame(t / 1000)); }
-  resize() { const e = this.cv.parentElement, w = e.clientWidth || 1, h = e.clientHeight || 1; this.w = w; this.h = h; this.r.setSize(w, h, false); this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  resize() { if (this.goal) setTimeout(() => this.focus(this.fk, true)); const e = this.cv.parentElement, w = e.clientWidth || 1, h = e.clientHeight || 1; this.w = w; this.h = h; this.r.setSize(w, h, false); this.comp.setPixelRatio(this.dpr); this.comp.setSize(w, h); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
 
   // ───── Peta negeri ─────
-  setMap(D) {
-    const G = this.map = new THREE.Group(), S = 100, [W, So, E, N] = D.bbox, kx = Math.cos(5.4 * Math.PI / 180) * 111.32 / 2, kz = 110.57 / 2, cx = (W + E) / 2, cz = (So + N) / 2;
-    this.mapXY = (la, lo) => { const i = clamp((lo - W) / (E - W) * (D.nx - 1), 0, D.nx - 1) | 0, j = clamp((N - la) / (N - So) * (D.ny - 1), 0, D.ny - 1) | 0; return new THREE.Vector3((lo - cx) * kx, D.h[j * D.nx + i] / 330, -(la - cz) * kz); };
+  setMap(D, J) {
+    const G = this.map = new THREE.Group(), [W, So, E, N] = D.bbox, kx = Math.cos(5.4 * Math.PI / 180) * 111.32 / 2, kz = 110.57 / 2, cx = (W + E) / 2, cz = (So + N) / 2;
     const g = new THREE.PlaneGeometry(1, 1, D.nx - 1, D.ny - 1), p = g.attributes.position, m = new Float32Array(p.count); let k = 0;
-    for (let j = 0; j < D.ny; j++) for (let i = 0; i < D.nx; i++, k++) { const lo = W + (E - W) * i / (D.nx - 1), la = N - (N - So) * j / (D.ny - 1); m[k] = +D.m[k]; p.setXYZ(k, (lo - cx) * kx, D.h[k] / 330 * (m[k] ? 1 : .45) - (m[k] ? 0 : .5), -(la - cz) * kz); }
+    for (let j = 0; j < D.ny; j++) for (let i = 0; i < D.nx; i++, k++) { const lo = W + (E - W) * i / (D.nx - 1), la = N - (N - So) * j / (D.ny - 1); m[k] = +D.m[k]; p.setXYZ(k, (lo - cx) * kx, m[k] ? -.42 : D.h[k] / 330 * .45 - .5, -(la - cz) * kz); }
     g.setAttribute('m', new THREE.BufferAttribute(m, 1)); g.computeVertexNormals();
     this.mu = { uT: U.uTime, uA: U.uAccent, uF: { value: new THREE.Vector2(70, 190) } };
     const mat = new THREE.ShaderMaterial({ uniforms: this.mu, vertexShader: 'attribute float m;varying float vM,vH,vD;varying vec3 vN,vP;void main(){vM=m;vH=position.y;vN=normal;vP=position;vec4 q=modelViewMatrix*vec4(position,1.);vD=-q.z;gl_Position=projectionMatrix*q;}',
       fragmentShader: `varying float vM,vH,vD;varying vec3 vN,vP;uniform vec3 uA;uniform float uT;uniform vec2 uF;void main(){vec3 n=normalize(vN);float l=max(0.,dot(n,normalize(vec3(-.55,.6,-.6))));float in_=smoothstep(.35,.65,vM);
-        vec3 c=mix(vec3(.012,.055,.045),vec3(.09,.27,.17),smoothstep(0.,2.2,vH));c=mix(c,vec3(.42,.46,.28),smoothstep(2.,5.6,vH));c*=.3+1.25*l;
-        float lv=vH*4.4,w=fwidth(lv)*1.1;float ct=smoothstep(w,0.,abs(fract(lv+.5)-.5))*step(.12,vH);c+=uA*ct*.13;
+        vec3 c;
         vec2 gr=abs(fract(vP.xz*.2)-.5);float gl=smoothstep(.02,.0,.5-max(gr.x,gr.y));vec3 o=vec3(.006,.022,.03)*(.5+.9*l)+vec3(.02,.06,.07)*gl;
-        c=mix(o,c,in_);float e=smoothstep(.0,.5,vM)*smoothstep(1.,.5,vM);c+=uA*e*.7;
+        c=mix(o,vec3(.006,.03,.028),in_);
         c=mix(c,vec3(.004,.014,.02),smoothstep(uF.x,uF.y,vD));gl_FragColor=vec4(c,1.);}` });
     G.add(new THREE.Mesh(g, mat)); const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(0, -.52, 0), new THREE.MeshBasicMaterial({ color: 0x03090d })); G.add(sea);
-    const bp = D.border.flatMap(([lo, la]) => { const q = this.mapXY(la, lo); return [q.x, q.y + .12, q.z]; }); const bg = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); G.add(new THREE.LineLoop(bg, new THREE.LineBasicMaterial({ color: new THREE.Color(.25, 1.7, 1.05) })));
-    const mk = (id, ll, c, r) => { const v = this.mapXY(...ll), b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8 })), rg = new THREE.Mesh(new THREE.RingGeometry(.5 * r, .62 * r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, side: THREE.DoubleSide, depthWrite: false })); b.position.copy(v); rg.position.copy(v).y += .1; G.add(b, rg); return { id, v, b, rg, top: v.clone() }; };
-    this.beacons = PLACES.map((q, i) => ({ ...mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1), h: i ? q.area === 'kota' ? 0 : 7 : 9 })); const seen = {};
-    this.stalls = Object.entries(SPOTS).map(([k, q]) => { const n = seen[q.t] = (seen[q.t] || 0) + 1; return { ...mk('makan-' + k, q.ll, new THREE.Color(2.7, 1.5, .4), .8), key: k, town: q.t, h: n > 1 ? 0 : q.t === 'Kota Bharu' ? 9 : 7 }; }); this.mapSet(false);
-    this.mapScene = new THREE.Scene(); this.mapScene.background = new THREE.Color(.004, .014, .02); this.mapScene.add(G); this.mapView = { yaw: .2, pitch: .86, dist: 96 };
+    const Q = this.dst = buildDistricts(D, J, this.mu.uF); G.add(Q.group);
+    const mk = (id, ll, c, r) => { const d = dstOf(ll), v = Q.xy(...ll), b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8 })), rg = new THREE.Mesh(new THREE.RingGeometry(.5 * r, .62 * r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, side: THREE.DoubleSide, depthWrite: false })); b.position.copy(v); rg.position.copy(v).y += .1; Q.parts[d].G.add(b, rg); return { id, v, b, rg, d, h: 0, top: v.clone() }; };
+    this.beacons = PLACES.map((q) => mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1));
+    this.stalls = Object.entries(SPOTS).map(([k, q]) => ({ ...mk('makan-' + k, q.ll, new THREE.Color(2.7, 1.5, .4), .8), key: k, town: q.t })); this.mapView = { yaw: .2, pitch: .86, z: 1 }; this.focus(null, true); this.mapSet(false);
+    this.mapScene = new THREE.Scene(); this.mapScene.background = new THREE.Color(.004, .014, .02); this.mapScene.add(G);
   }
-  /** Peta tempat atau peta makan. keys: hanya gerai tertentu */
-  mapSet(food, keys) {
-    const s = (b, on, h) => { b.on = on; b.b.visible = on && h > 0; b.b.scale.y = h || .01; b.top.copy(b.v).y += h || 9; };
-    this.beacons.forEach((b) => s(b, !food, b.h)); this.stalls.forEach((b, i) => { const k = !keys || keys.includes(b.key); s(b, food && k, keys ? 6 + i % 4 : b.h); b.rg.visible = k; });
+  /** Peta tempat atau peta makan. keys: hanya gerai tertentu. dst: hanya satu daerah. Titik yang rapat dikumpulkan supaya label tidak bertindih. */
+  mapSet(food, keys, dst) {
+    const D = this.goal.d, on = []; this.clusters = [];
+    [[this.beacons, !food], [this.stalls, food]].forEach(([L, act]) => L.forEach((b) => { b.on = act && (!keys || keys.includes(b.key)) && (!dst || b.d === dst); b.rg.visible = act ? b.on : false; b.k = D / 96; b.h = 0; if (b.on) on.push(b); }));
+    if (keys) on.forEach((b, i) => { b.h = (6 + i % 4) * D / 96; });
+    else if (dst) { for (const b of on) { const c = this.clusters.find((q) => q.items[0].v.distanceTo(b.v) < D * .055); c ? c.items.push(b) : this.clusters.push({ items: [b], top: b.top }); } this.clusters.forEach((c, i) => { c.items[0].h = D * (.06 + i % 3 * .022); }); }
+    for (const b of [...this.beacons, ...this.stalls]) { b.b.visible = b.on && b.h > 0; b.b.scale.set(Math.max(.4, b.k), b.h || .01, Math.max(.4, b.k)); }
   }
+  /** Halakan peta kepada satu daerah, atau seluruh negeri jika kosong. */
+  focus(key, now) {
+    this.fk = key || null; const P = this.dst.parts, R = (key ? P[key].ring : DK.flatMap((k) => P[k].ring)).filter((_, i) => key || i % 3 === 0), m = this.mapView, f = this.frameBox(), c = this._fc ||= new THREE.PerspectiveCamera(42, 1, .1, 2000), v = new THREE.Vector3(), g = { x: 0, z: 0, d: 90 }; m.z = 1; c.aspect = this.w / this.h; c.updateProjectionMatrix();
+    for (const [x, , z] of R) { g.x += x / R.length; g.z += z / R.length; }
+    // Unjurkan sempadan ke skrin beberapa kali sehingga ia muat dan berada di tengah ruang kosong
+    for (let n = 0; n < 9; n++) {
+      this.place3(c, g, g.d, m); c.updateMatrixWorld(); let a = 1e9, b = -1e9, t = 1e9, u = -1e9; for (const [x, y, z] of R) { v.set(x, y + .8, z).project(c); a = Math.min(a, v.x); b = Math.max(b, v.x); t = Math.min(t, -v.y); u = Math.max(u, -v.y); }
+      const px = 2 * g.d * Math.tan(21 * Math.PI / 180) / this.h, dx = ((a + b) / 4 + .5) * this.w - f.cx, dy = ((t + u) / 4 + .5) * this.h - f.cy, cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), sy = dy * px / Math.sin(m.pitch);
+      g.x += dx * px * cs + sy * sn; g.z += -dx * px * sn + sy * cs; g.d *= clamp(Math.max((b - a) / 2 * this.w / f.w, (u - t) / 2 * this.h / f.h), .5, 2);
+    }
+    this.goal = g; if (now || reduced) this.cur = { ...g };
+  }
+  /** Letak kamera supaya titik q berada di tengah ruang kosong skrin */
+  place3(cam, q, d, m) {
+    const f = this.frameBox(), c = Math.cos(m.pitch), cs = Math.cos(m.yaw), sn = Math.sin(m.yaw), px = 2 * d * Math.tan(21 * Math.PI / 180) / this.h, sx = (f.cx - this.w / 2) * px, sy = (f.cy - this.h / 2) * px / Math.sin(m.pitch), t = (this._t ||= new THREE.Vector3()).set(q.x - sx * cs - sy * sn, 0, q.z + sx * sn - sy * cs);
+    cam.position.set(t.x + sn * c * d, Math.sin(m.pitch) * d, t.z + cs * c * d); cam.lookAt(t);
+  }
+  /** Ruang skrin yang tidak dilindungi senarai */
+  frameBox() { const wide = this.w > 820, l = wide ? 420 : 14, r = 20, t = wide ? 84 : 72, b = wide ? 44 : (this.sheet || this.h * .5) + 8; return { w: Math.max(120, this.w - l - r), h: Math.max(120, this.h - t - b), cx: (l + this.w - r) / 2, cy: (t + this.h - b) / 2 }; }
   toMap() { this.pk = (this.pk || 0) + 1;
     this.mode = 'map'; this.anim = null; this.place = null; this.rp.scene = this.mapScene; this.idle = 99; this.r.shadowMap.autoUpdate = false; this.mapT = 0; this.sky.indoor = false; this.r.toneMappingExposure = 1.15;
   }
@@ -142,20 +163,25 @@ export class Engine {
   input() {
     const c = this.cv, P = new Map(); let pd = 0, moved = 0;
     c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; this.vel.x = this.vel.y = 0; c.classList.add('drag'); });
-    c.addEventListener('pointermove', (e) => { const p = P.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); this.idle = 0;
+    c.addEventListener('pointermove', (e) => { const p = P.get(e.pointerId); if (!p) { if (this.mode === 'map' && e.pointerType === 'mouse') this.hover(this.pickAt(e)); return; } const dx = e.clientX - p[0], dy = e.clientY - p[1]; P.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); this.idle = 0;
       if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pd) this.zoom(pd / d); pd = d; return; } this.turn(dx, dy); this.vel.x = dx; this.vel.y = dy; });
-    const up = (e) => { P.delete(e.pointerId); pd = 0; if (!P.size) c.classList.remove('drag'); if (moved < 6) this.vel.x = this.vel.y = 0; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    const up = (e) => { if (e.type === 'pointerup' && moved < 6 && P.size === 1 && this.mode === 'map') { const k = this.pickAt(e); if (k) this.onPick?.(k); } P.delete(e.pointerId); pd = 0; if (!P.size) c.classList.remove('drag'); if (moved < 6) this.vel.x = this.vel.y = 0; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.idle = 0; this.zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); }, { passive: false });
     this.keys = new Set(); addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.key !== 'Escape') return; if (/^Arrow|^[+=\-_]$/.test(e.key)) { this.keys.add(e.key); this.idle = 0; e.preventDefault(); } }); addEventListener('keyup', (e) => this.keys.delete(e.key)); addEventListener('blur', () => this.keys.clear());
   }
+  pickAt(e) {
+    const q = this.cv.getBoundingClientRect(), o = this.cam.position, d = new THREE.Vector3((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2, .5).unproject(this.cam).sub(o); if (d.y > -1e-4) return null;
+    let y = .8, x, z; for (let i = 0; i < 5; i++) { const t = (y - o.y) / d.y; x = o.x + d.x * t; z = o.z + d.z * t; y = lerp(y, this.dst.yAt(x, z) + .6, .7); } return this.dst.pick(x, z);
+  }
+  hover(k) { if (this.hk === k) return; this.hk = k; this.cv.style.cursor = k ? 'pointer' : ''; this.onHover?.(k); }
   turn(dx, dy) {
     if (this.anim) return; const k = .0042;
-    if (this.mode === 'map') { const m = this.mapView; m.yaw -= dx * k; m.pitch = clamp(m.pitch + dy * k, .3, 1.35); }
+    if (this.mode === 'map') { const m = this.mapView; m.yaw -= dx * k; m.pitch = clamp(m.pitch + dy * k, .45, 1.45); }
     else if (this.mode === 'drone') { const o = this.orbit; o.yaw -= dx * k; o.pitch = clamp(o.pitch + dy * k * .8, .035, 1.4); }
     else if (this.mode === 'dish') { const o = this.dish; o.yaw -= dx * k * 1.3; o.pitch = clamp(o.pitch + dy * k, .12, 1.45); }
     else { const s = k * this.look.fov / 78; this.look.yaw += dx * s; this.look.pitch = clamp(this.look.pitch + dy * s, -1.45, 1.45); }
   }
-  zoom(f) { if (this.anim) return; if (this.mode === 'map') this.mapView.dist = clamp(this.mapView.dist * f, 45, 190); else if (this.mode === 'dish') this.dish.k = clamp(this.dish.k * f, .42, 1.5); else if (this.mode === 'drone') this.orbit.dist = clamp(this.orbit.dist * f, this.minD, this.maxD); else this.look.fov = clamp(this.look.fov * f, 26, 95); }
+  zoom(f) { if (this.anim) return; if (this.mode === 'map') this.mapView.z = clamp(this.mapView.z * f, .4, 1.6); else if (this.mode === 'dish') this.dish.k = clamp(this.dish.k * f, .42, 1.5); else if (this.mode === 'drone') this.orbit.dist = clamp(this.orbit.dist * f, this.minD, this.maxD); else this.look.fov = clamp(this.look.fov * f, 26, 95); }
   gyro(on) { if (!on) { removeEventListener('deviceorientation', this._g); this.gy = null; return; } const z = new THREE.Vector3(0, 0, 1), e = new THREE.Euler(), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2); this._g = (v) => { if (v.alpha === null) return; const d = Math.PI / 180; e.set(v.beta * d, v.alpha * d, -v.gamma * d, 'YXZ'); this.gy = new THREE.Quaternion().setFromEuler(e).multiply(q1).multiply(q0.setFromAxisAngle(z, -(screen.orientation?.angle || 0) * d)); }; addEventListener('deviceorientation', this._g); }
 
   // ───── Foto 360 sebenar ─────
@@ -184,9 +210,14 @@ export class Engine {
     this.sl = this.fps > .034 && !this.anim ? (this.sl || 0) + dt : 0; if (this.sl > 2.5 && this.dpr > .8) { this.dpr = Math.max(.75, this.dpr * .82); this.r.setPixelRatio(this.dpr); this.resize(); this.sl = 0; }
   }
   mapFrame(dt, spin) {
-    this.mapT = (this.mapT || 0) + dt; const m = this.mapView, k = ease(Math.min(1, this.mapT / (reduced ? .01 : 2.2))); m.yaw += spin * dt * .02; const wide = this.w > 900, d = m.dist * (wide ? 1 : clamp(1.02 / (this.w / this.h), .95, 1.75)) * lerp(1.5, 1, k), c = Math.cos(m.pitch), off = wide ? -17 : 0;
-    this.mu.uF.value.set(d * .85, d * 2.1); const t = new THREE.Vector3(off * Math.cos(m.yaw), 0, -off * Math.sin(m.yaw)); if (!wide) t.x += 9; t.z += wide ? -10 : 8; this.cam.position.set(t.x + Math.sin(m.yaw) * c * d, Math.sin(m.pitch) * d, t.z + Math.cos(m.yaw) * c * d); this.cam.lookAt(t); if (this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); } this.bloom.strength = .5; this.bloom.enabled = true; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.2;
-    [...this.beacons, ...this.stalls].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar(.6 + f * 2.2); b.rg.material.opacity = b.on ? (1 - f) * .9 : .42; });
+    // Berayun perlahan, tidak berpusing penuh, supaya utara sentiasa di atas
+    this.mapT = (this.mapT || 0) + dt; const m = this.mapView, k = ease(Math.min(1, this.mapT / (reduced ? .01 : 1.6))); m.sw = (m.sw || 0) + spin * dt; m.yaw += spin * dt * .012 * Math.cos(m.sw * .12);
+    const g = this.goal, q = this.cur, e = 1 - Math.exp(-dt * 4.2); for (const a of ['x', 'z', 'd']) q[a] = lerp(q[a], g[a], e);
+    const d = q.d * m.z * lerp(1.35, 1, k);
+    this.mu.uF.value.set(d * 1.25, d * 2.6); this.place3(this.cam, q, d, m); if (this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); } this.bloom.strength = .32; this.bloom.enabled = true; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.2;
+    const P = this.dst.parts, r = reduced ? 1 : 1 - Math.exp(-dt * 7);
+    for (const n of DK) { const p = P[n], sel = this.fk === n, hot = this.hk === n && !sel; p.s = lerp(p.s, hot ? 1 : sel ? .35 : 0, r); p.o = lerp(p.o, this.fk && !sel ? (hot ? .35 : .8) : 0, r); p.G.position.y = lerp(p.G.position.y, .6 + (hot ? .7 : sel ? .5 : 0) * Math.min(1, q.d / 60), r); p.u.uS.value = p.s; p.u.uO.value = p.o; const v = (1 + p.s * .7) * (1 - p.o * .8); p.wall.material.color.copy(p.c).multiplyScalar(.13 * v); p.line.material.color.copy(p.c).multiplyScalar(1.5 * v); p.top.copy(p.at).y += p.G.position.y + .2; }
+    [...this.beacons, ...this.stalls].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar((.45 + f * 1.6) * b.k); b.rg.material.opacity = (1 - f) * .9; b.top.copy(b.v).y += P[b.d].G.position.y + (b.h || .3); });
   }
   project(v) { const p = this._p ||= new THREE.Vector3(); p.copy(v).project(this.cam); return p.z < 1 && p.z > -1 ? [(p.x * .5 + .5) * this.w, (-p.y * .5 + .5) * this.h, p.z] : null; }
   heading() { const d = this._d ||= new THREE.Vector3(); this.cam.getWorldDirection(d); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; }

@@ -200,6 +200,24 @@ def overview():
     print('kelantan', max(H), len(b))
 
 
+# Jajahan, admin_level 6 dalam OpenStreetMap. Lojing (jajahan kecil) dipotong keluar daripada Gua Musang.
+DAERAH = dict(kb=6311590, tumpat=9404252, pmas=6900420, bachok=4443634, pputeh=4443639, machang=4443638, tmerah=6900418, jeli=4443636, krai=4443637, gmus=4443635, lojing=9404202)
+
+
+def daerah():
+    """Sumber: daerah/*.json, jawapan carian Nominatim dengan polygon_geojson=1. Setiap poligon dikecilkan sedikit supaya ada celah antara kepingan."""
+    import glob
+    from shapely.ops import polylabel
+    g = {x['osm_id']: shape(x['geojson']) for f in glob.glob(f'{SRC}/daerah/*.json') for x in json.load(open(f)) if x['osm_type'] == 'relation' and 'olygon' in x['geojson']['type']}
+    P = {k: g[i].buffer(0) for k, i in DAERAH.items()}; P['gmus'] = P['gmus'].difference(P['lojing']); out = {}
+    for k, q in P.items():
+        q = q.buffer(-.0032).simplify(.0012); q = max(q.geoms, key=lambda x: x.area) if q.geom_type == 'MultiPolygon' else q
+        c = polylabel(q, .002); out[k] = dict(c=[round(c.x, 4), round(c.y, 4)], r=[round(v, 4) for xy in q.exterior.coords[:-1] for v in xy])
+    json.dump(out, open(f'{OUT}/daerah.json', 'w'), separators=(',', ':'))
+    print('daerah', {k: len(v['r']) // 2 for k, v in out.items()})
+
+
 for k, v in AREAS.items():
     if len(sys.argv) < 4 or k in sys.argv[3:]: build(k, *v)
 if len(sys.argv) < 4 or 'kelantan' in sys.argv[3:]: overview()
+if len(sys.argv) < 4 or 'daerah' in sys.argv[3:]: daerah()

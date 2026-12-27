@@ -6,6 +6,7 @@ Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat
 
 ## Apa yang ada
 
+* **Peta ikut daerah**: Kelantan dipecahkan kepada 11 kepingan 3D, iaitu 10 jajahan dan Lojing. Tekan satu daerah pada peta atau pilih dalam menu untuk zum masuk dan melihat hanya tempat serta tempat makan di situ.
 * Dua puluh tempat. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang dan Gua Musang.
 * Mod **Dron** dan **Berdiri 360**, tiga titik berdiri bagi setiap tempat, dengan nota yang boleh ditekan.
 * Masa dalam sehari, hujan monsun, dan pilihan ikut waktu serta cuaca Kelantan sekarang (Open Meteo).
@@ -25,7 +26,7 @@ Tiada langkah binaan. Hidangkan folder ini dengan mana mana pelayan statik:
 python3 -m http.server 8000
 ```
 
-Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
+Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#daerah-tumpat` untuk daerah, `/#makan-daerah-tumpat` untuk tempat makan dalam daerah, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
 
 ## Tambah foto 360 sebenar
 
@@ -62,6 +63,7 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 | `js/food3d.js`, `img/food/` | Model 3D setiap hidangan, dan gambar kecil yang dihasilkan daripada model itu |
 | `js/spots.js`, `js/stalls.js` | Jenis kedai, sudut pandang dan binaan 3D setiap tempat makan |
 | `js/sound.js`, `audio/` | Pemain bunyi dan sepuluh gelung bunyi, dijana oleh `tools/build_sound.py` |
+| `js/daerah.js`, `data/daerah.json` | Nama, warna dan sempadan daerah, serta kepingan 3D peta |
 | `js/crowd.js` | Cuti, musim, acara, dan model anggaran orang ramai serta trafik. Tambah cuti tahun baharu di sini. |
 | `js/planner.js`, `js/starts.js` | Penyusun percutian, stesen ECRL dan kawasan menginap |
 | `js/legs.js` | Jarak dan masa memandu antara semua tempat dan gerai |
@@ -90,7 +92,7 @@ Semua bunyi disintesis dengan kod, bukan dirakam di tempat sebenar. Suara orang 
 * Ketinggian: Terrain Tiles, Mapzen dan AWS Open Data
 * Masa memandu: OSRM
 * Amaran dan ramalan cuaca: MET Malaysia melalui data.gov.my
-* Carian hotel: Nominatim, OpenStreetMap
+* Carian hotel dan sempadan daerah: Nominatim, OpenStreetMap
 * Cuaca: Open Meteo, CC BY 4.0
 * Foto: Wikimedia Commons, pengarang dan lesen dalam `js/photos.js`
 * three.js (MIT) dan fon Red Hat (SIL OFL), lesen dalam `vendor/`
