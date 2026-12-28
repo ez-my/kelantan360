@@ -8,7 +8,7 @@ Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat
 
 * **Peta ikut daerah**: Kelantan dipecahkan kepada 11 kepingan 3D, iaitu 10 jajahan dan Lojing. Luncur senarai di bawah peta ke kiri dan kanan, tekan cip daerah, atau tekan kepingan pada peta untuk zum masuk dan melihat hanya tempat serta tempat makan di situ.
 * Dua puluh tujuh tempat dalam 3D. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang, Gua Musang, Gunung Reng, Bukit Bakar, Menara Condong Pulai Chondong, Tanah Tinggi Lojing, Pasar Terapung Pulau Suri, Masjid Brunei Darussalam dan Tok Bali.
-* **Kad panduan**: 35 lagi tempat menarik di semua daerah tanpa 3D, seperti muzium, pantai, kuil, air terjun, kolam air panas dan gua. Setiap kad ada status, waktu, bayaran, tip, jangkaan orang ramai dan sumber, serta boleh dimasukkan ke dalam jadual. Tempat yang ditutup turut disenaraikan supaya pemandu tidak tersilap bawa tetamu.
+* **Kad panduan**: 49 lagi tempat menarik di semua daerah tanpa 3D, seperti muzium, pantai, kuil, air terjun, taman air, pasar pagi, kolam air panas dan gua. Setiap kad ada status, waktu, bayaran, tip, jangkaan orang ramai dan sumber, serta boleh dimasukkan ke dalam jadual. Tempat yang ditutup turut disenaraikan supaya pemandu tidak tersilap bawa tetamu.
 * Mod **Dron** dan **Berdiri 360**, tiga titik berdiri bagi setiap tempat, dengan nota yang boleh ditekan.
 * Masa dalam sehari, hujan monsun, dan pilihan ikut waktu serta cuaca Kelantan sekarang (Open Meteo).
 * Bunyi latar yang ikut tempat, waktu, hujan dan dron: pasar, kedai makan, kuali, ombak, air terjun, burung, cengkerik dan jalan raya. Bermula selepas sentuhan pertama, dan boleh dimatikan dengan butang bunyi.
@@ -64,7 +64,7 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 | `js/more.js` | Kad panduan tempat tanpa 3D: status, waktu, bayaran, tip dan sumber. Kemas kini di sini. |
 | `js/food.js` | Hidangan, kuih, gerai, waktu dan sumber. Kemas kini di sini apabila gerai pindah atau tutup. |
 | `js/food3d.js`, `img/food/` | Model 3D setiap hidangan, dan gambar kecil yang dihasilkan daripada model itu |
-| `js/homestay.js` | Senarai homestay, tetapan platform (nombor WhatsApp, caj, buka atau tutup) dan semakan borang |
+| `js/homestay.js` | Senarai homestay, gambar sebenar, tetapan platform (nombor WhatsApp, caj, buka atau tutup) dan semakan borang |
 | `js/spots.js`, `js/stalls.js` | Jenis kedai, sudut pandang dan binaan 3D setiap tempat makan |
 | `js/sound.js`, `audio/` | Pemain bunyi dan sepuluh gelung bunyi, dijana oleh `tools/build_sound.py` |
 | `js/daerah.js`, `data/daerah.json` | Nama, warna dan sempadan daerah, serta kepingan 3D peta |
@@ -86,6 +86,12 @@ Bangunan, jalan, sungai dan rupa bumi mengikut data peta sebenar. Mercu tanda di
 Kad panduan yang titik petanya dianggar menyatakan perkara itu di dalam kad. Kedudukan tepat Menara Condong juga anggaran. Bunga Rafflesia dalam 3D diletakkan di sebelah R&R Lojing sebagai model sahaja, kerana bunga sebenar berada di dalam hutan dan perlu pemandu.
 
 Homestay disenaraikan daripada direktori dan laporan statistik awam MOTAC, dan belum tentu menjadi rakan platform. Nombor telefon penyelaras tidak dipaparkan. Kampung yang belum ada titik peta yang disahkan diletak di bandar daerah dan ditanda begitu.
+
+### Gambar homestay
+
+App hanya memaparkan gambar sebenar homestay berkenaan. Tiada gambar contoh atau rekaan. Homestay tanpa gambar menunjukkan "Tiada imej tersedia" dan pautan carian.
+
+Apabila pemilik memberi gambar bersama kebenaran bertulis, letakkan fail dalam `img/inn/` dan tambah `ph` pada homestay itu dalam `js/homestay.js`, contohnya `ph: [{ f: 'img/inn/seterpa1.jpg', n: ['Bilik tidur', 'Bedroom'], by: 'nama jurugambar' }]`.
 
 ### Membuka tempahan homestay
 
