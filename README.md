@@ -6,7 +6,7 @@ Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat
 
 ## Apa yang ada
 
-* **Peta ikut daerah**: Kelantan dipecahkan kepada 11 kepingan 3D, iaitu 10 jajahan dan Lojing. Tekan satu daerah pada peta atau pilih dalam menu untuk zum masuk dan melihat hanya tempat serta tempat makan di situ.
+* **Peta ikut daerah**: Kelantan dipecahkan kepada 11 kepingan 3D, iaitu 10 jajahan dan Lojing. Luncur senarai di bawah peta ke kiri dan kanan, tekan cip daerah, atau tekan kepingan pada peta untuk zum masuk dan melihat hanya tempat serta tempat makan di situ.
 * Dua puluh tujuh tempat dalam 3D. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang, Gua Musang, Gunung Reng, Bukit Bakar, Menara Condong Pulai Chondong, Tanah Tinggi Lojing, Pasar Terapung Pulau Suri, Masjid Brunei Darussalam dan Tok Bali.
 * **Kad panduan**: 35 lagi tempat menarik di semua daerah tanpa 3D, seperti muzium, pantai, kuil, air terjun, kolam air panas dan gua. Setiap kad ada status, waktu, bayaran, tip, jangkaan orang ramai dan sumber, serta boleh dimasukkan ke dalam jadual. Tempat yang ditutup turut disenaraikan supaya pemandu tidak tersilap bawa tetamu.
 * Mod **Dron** dan **Berdiri 360**, tiga titik berdiri bagi setiap tempat, dengan nota yang boleh ditekan.

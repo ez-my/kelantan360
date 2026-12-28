@@ -22,7 +22,7 @@ export function blend({ place, dish, mode, hour, rain, indoor, flying }) {
   if (!place) { add({ kampung: .22 }); return m; }
   const x = place.spot && SPOTS[place.spot], min = hour * 60, up = mode === 'drone';
   const open = x ? !x.o || (min >= x.o[0] && min <= x.o[1]) || min + 1440 <= x.o[1] : place.o ? min >= place.o[0] && min <= place.o[1] : place.id !== 'pasar-siti-khadijah' || hour >= 7 && hour < 18.5; // orang ramai hanya ketika dibuka
-  if (x) { add(KIND[place.kind], open ? 1 : .12); add(ENV[LOOK[place.spot][3]]); } else { add(PLACE[place.id] || { kampung: .7 }); if (!open) m.pasar *= .1; }
+  if (x) { add(KIND[place.kind], open ? 1 : .12); add(ENV[LOOK[place.spot][3]]); } else { add(PLACE[place.id] || { kampung: .7 }); if (!open && m.pasar) m.pasar *= .1; }
   const n = clamp(hour < 12 ? (6.9 - hour) / .7 : (hour - 18.9) / .7); if (n) { const k = m.kampung || 0; m.malam = Math.max(k, .25) * n * .8; m.kampung = k * (1 - n); if (m.bandar) m.bandar *= 1 - n * .55; }
   for (const q in m) m[q] *= up ? .3 : indoor && /ombak|bandar|kampung|malam/.test(q) ? .55 : 1;
   if (rain > .03) { m.hujan = rain * (up ? .5 : indoor ? .6 : .95); m.kampung = (m.kampung || 0) * (1 - rain * .7); }

@@ -16,6 +16,12 @@ export function dstOf([la, lo]) {
   return best;
 }
 
+/** Bentuk daerah sebagai laluan SVG dalam petak 60 x 44, untuk senarai. */
+export function shapeOf(k) {
+  const r = J[k].r, c = Math.cos(5.4 * Math.PI / 180), xs = r.filter((_, i) => i % 2 === 0).map((x) => x * c), ys = r.filter((_, i) => i % 2), x0 = Math.min(...xs), y1 = Math.max(...ys), w = Math.max(...xs) - x0, h = y1 - Math.min(...ys), s = Math.min(52 / w, 38 / h);
+  return 'M' + xs.map((x, i) => `${(30 + (x - x0 - w / 2) * s).toFixed(1)} ${(22 + (y1 - ys[i] - h / 2) * s).toFixed(1)}`).join('L') + 'Z';
+}
+
 const VS = 'varying float vH,vD;varying vec3 vN,vP;void main(){vH=position.y;vN=normal;vP=position;vec4 q=modelViewMatrix*vec4(position,1.);vD=-q.z;gl_Position=projectionMatrix*q;}';
 const FS = `varying float vH,vD;varying vec3 vN,vP;uniform sampler2D uM;uniform vec4 uB;uniform float uI,uS,uO;uniform vec3 uC;uniform vec2 uF;void main(){
   if(abs(texture2D(uM,(vP.xz-uB.xy)/uB.zw).r*255.-uI)>.5)discard;
