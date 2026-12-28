@@ -16,6 +16,8 @@ export function dstOf([la, lo]) {
   return best;
 }
 
+/** Tengah daerah, [lon, lat] */
+export const midOf = (k) => J[k].c;
 /** Bentuk daerah sebagai laluan SVG dalam petak 60 x 44, untuk senarai. */
 export function shapeOf(k) {
   const r = J[k].r, c = Math.cos(5.4 * Math.PI / 180), xs = r.filter((_, i) => i % 2 === 0).map((x) => x * c), ys = r.filter((_, i) => i % 2), x0 = Math.min(...xs), y1 = Math.max(...ys), w = Math.max(...xs) - x0, h = y1 - Math.min(...ys), s = Math.min(52 / w, 38 / h);

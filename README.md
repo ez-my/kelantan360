@@ -15,6 +15,7 @@ Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat
 * Panduan: status semasa, waktu, bayaran, adab, tip, foto sebenar, arah Google Maps dan Waze.
 * **Makan** pada peta 3D yang sama: 26 hidangan dan kuih sebagai model 3D yang boleh dipusing, serta 32 tempat makan. Terbang ke gerai, berdiri 360 di depan kaunter, kemudian tekan hidangan untuk melihatnya dari dekat. Ada waktu, kandungan lazim dan arah Google Maps, dan gerai boleh dimasukkan ke dalam jadual.
 * Pautan ke Google Street View, dan ruang untuk foto 360 sebenar bagi setiap tempat. Lihat [Tambah foto 360 sebenar](#tambah-foto-360-sebenar).
+* **Homestay**: tab ketiga pada peta yang sama, dengan 8 kluster homestay berdaftar MOTAC di Kelantan dan tanpa hotel. Tetamu mengisi borang, menyemak ringkasan dengan nombor rujukan, kemudian menghantar permintaan melalui WhatsApp platform. Caj tempahan RM10 bagi setiap tempahan dibayar selepas homestay setuju. Tuan rumah lain boleh mendaftar melalui borang yang sama.
 * **Rancang percutian**: mula dari stesen ECRL Tunjong atau Pasir Puteh, atau dengan kereta dari kawasan menginap, hotel sendiri atau lokasi semasa. Aplikasi membina jadual satu hingga empat hari mengikut minat, menyusun laluan terbaik, dan mengambil kira waktu buka, solat, makan, orang ramai dan trafik. Boleh disalin atau dihantar melalui WhatsApp.
 * **Keadaan dijangka**: anggaran orang ramai dan trafik bagi setiap tempat mengikut cuti umum, cuti sekolah, hari, jam dan hujan, serta amaran cuaca rasmi MET Malaysia dan pautan trafik langsung.
 * Bahasa Melayu dan Inggeris.
@@ -27,7 +28,7 @@ Tiada langkah binaan. Hidangkan folder ini dengan mana mana pelayan statik:
 python3 -m http.server 8000
 ```
 
-Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#muzium-wau` untuk kad panduan, `/#daerah-tumpat` untuk daerah, `/#makan-daerah-tumpat` untuk tempat makan dalam daerah, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
+Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#muzium-wau` untuk kad panduan, `/#daerah-tumpat` untuk daerah, `/#makan-daerah-tumpat` untuk tempat makan dalam daerah, `/#makan` untuk peta makanan, `/#homestay` untuk peta homestay, `/#homestay-seterpa` untuk satu homestay, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
 
 ## Tambah foto 360 sebenar
 
@@ -63,6 +64,7 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 | `js/more.js` | Kad panduan tempat tanpa 3D: status, waktu, bayaran, tip dan sumber. Kemas kini di sini. |
 | `js/food.js` | Hidangan, kuih, gerai, waktu dan sumber. Kemas kini di sini apabila gerai pindah atau tutup. |
 | `js/food3d.js`, `img/food/` | Model 3D setiap hidangan, dan gambar kecil yang dihasilkan daripada model itu |
+| `js/homestay.js` | Senarai homestay, tetapan platform (nombor WhatsApp, caj, buka atau tutup) dan semakan borang |
 | `js/spots.js`, `js/stalls.js` | Jenis kedai, sudut pandang dan binaan 3D setiap tempat makan |
 | `js/sound.js`, `audio/` | Pemain bunyi dan sepuluh gelung bunyi, dijana oleh `tools/build_sound.py` |
 | `js/daerah.js`, `data/daerah.json` | Nama, warna dan sempadan daerah, serta kepingan 3D peta |
@@ -82,6 +84,12 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 Bangunan, jalan, sungai dan rupa bumi mengikut data peta sebenar. Mercu tanda dibina semula berpandukan foto, jadi butiran kecil mungkin berbeza. Ini bukan imej langsung. Fakta disemak pada 28 Disember 2026 dan perlu disahkan semula sebelum membawa tetamu. Waktu gerai datang daripada artikel dan media, bukan daripada gerai sendiri.
 
 Kad panduan yang titik petanya dianggar menyatakan perkara itu di dalam kad. Kedudukan tepat Menara Condong juga anggaran. Bunga Rafflesia dalam 3D diletakkan di sebelah R&R Lojing sebagai model sahaja, kerana bunga sebenar berada di dalam hutan dan perlu pemandu.
+
+Homestay disenaraikan daripada direktori dan laporan statistik awam MOTAC, dan belum tentu menjadi rakan platform. Nombor telefon penyelaras tidak dipaparkan. Kampung yang belum ada titik peta yang disahkan diletak di bandar daerah dan ditanda begitu.
+
+### Membuka tempahan homestay
+
+Tempahan ditutup secara lalai. Dalam `js/homestay.js`, isi `PLATFORM`: `wa` dengan nombor WhatsApp bermula 60, `co` dan `lic` dengan nama syarikat dan nombor lesen, kemudian tukar `open` kepada `true`. Selagi tertutup, borang boleh dicuba tetapi tiada apa dihantar. Akta Industri Pelancongan 1992 mentakrifkan urusan menyediakan tempat penginapan untuk komisen sebagai perniagaan agensi pelancongan yang memerlukan lesen, jadi sahkan dengan MOTAC sebelum mengenakan caj.
 
 Tempat makan dalam 3D ialah gambaran. Ia dibina mengikut jenis kedai dan hidangan yang dijual, bukan mengikut rupa sebenar premis, dan perkara ini dinyatakan dalam aplikasi. Kedudukan gerai di peta dianggar pada peringkat jalan atau kampung, jadi gunakan Google Maps untuk arah tepat. Foto 360 sebenar boleh ditambah bagi setiap gerai dengan cara yang sama seperti tempat lawatan, menggunakan kunci seperti `makan-lieniey`. Model makanan ialah lukisan 3D, bukan foto.
 

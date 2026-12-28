@@ -14,6 +14,7 @@ import * as O from './landmarks4.js';
 import { PLACES } from './places.js';
 import { MORE } from './more.js';
 import { SPOTS } from './food.js';
+import { INNS } from './homestay.js';
 import { asPlace } from './spots.js';
 import { buildDistricts, dstOf, DK } from './daerah.js';
 
@@ -76,17 +77,17 @@ export class Engine {
     G.add(new THREE.Mesh(g, mat)); const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(0, -.52, 0), new THREE.MeshBasicMaterial({ color: 0x03090d })); G.add(sea);
     const Q = this.dst = buildDistricts(D, J, this.mu.uF); G.add(Q.group);
     const mk = (id, ll, c, r) => { const d = dstOf(ll), v = Q.xy(...ll), b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8 })), rg = new THREE.Mesh(new THREE.RingGeometry(.5 * r, .62 * r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, side: THREE.DoubleSide, depthWrite: false })); b.position.copy(v); rg.position.copy(v).y += .1; Q.parts[d].G.add(b, rg); return { id, v, b, rg, d, h: 0, top: v.clone() }; };
-    this.beacons = PLACES.map((q) => mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1)); this.cards = MORE.map((q) => mk(q.id, q.ll, new THREE.Color(1.5, 1.9, 2.1), .7));
-    this.stalls = Object.entries(SPOTS).map(([k, q]) => ({ ...mk('makan-' + k, q.ll, new THREE.Color(2.7, 1.5, .4), .8), key: k, town: q.t })); this.mapView = { yaw: .2, pitch: .86, z: 1 }; this.focus(null, true); this.mapSet(false);
+    this.beacons = PLACES.map((q) => mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1)); this.cards = MORE.map((q) => mk(q.id, q.ll, new THREE.Color(1.5, 1.9, 2.1), .7)); this.inns = INNS.map((q) => mk(q.id, q.ll, new THREE.Color(1.9, 1.35, 3), 1));
+    this.stalls = Object.entries(SPOTS).map(([k, q]) => ({ ...mk('makan-' + k, q.ll, new THREE.Color(2.7, 1.5, .4), .8), key: k, town: q.t })); this.mapView = { yaw: .2, pitch: .86, z: 1 }; this.focus(null, true); this.mapSet(0);
     this.mapScene = new THREE.Scene(); this.mapScene.background = new THREE.Color(.004, .014, .02); this.mapScene.add(G);
   }
-  /** Peta tempat atau peta makan. keys: hanya gerai tertentu. dst: hanya satu daerah. Titik yang rapat dikumpulkan supaya label tidak bertindih. */
-  mapSet(food, keys, dst) {
+  /** kind: 0 tempat, 1 makan, 2 homestay. keys: hanya gerai tertentu. dst: hanya satu daerah. Titik yang rapat dikumpulkan supaya label tidak bertindih. */
+  mapSet(kind, keys, dst) {
     const D = this.goal.d, on = []; this.clusters = [];
-    [[this.beacons, !food], [this.stalls, food], [this.cards, !food && !!dst]].forEach(([L, act]) => L.forEach((b) => { b.on = act && (!keys || keys.includes(b.key)) && (!dst || b.d === dst); b.rg.visible = act ? b.on : false; b.k = D / 96; b.h = 0; if (b.on) on.push(b); }));
+    [[this.beacons, !kind], [this.stalls, kind === 1], [this.cards, !kind && !!dst], [this.inns, kind === 2]].forEach(([L, act]) => L.forEach((b) => { b.on = act && (!keys || keys.includes(b.key)) && (!dst || b.d === dst); b.rg.visible = act ? b.on : false; b.k = D / 96; b.h = 0; if (b.on) on.push(b); }));
     if (keys) on.forEach((b, i) => { b.h = (6 + i % 4) * D / 96; });
     else if (dst) { for (const b of on) { const c = this.clusters.find((q) => q.items[0].v.distanceTo(b.v) < D * .055); c ? c.items.push(b) : this.clusters.push({ items: [b], top: b.top }); } this.clusters.forEach((c, i) => { c.items[0].h = D * (.06 + i % 3 * .022); }); }
-    for (const b of [...this.beacons, ...this.stalls, ...this.cards]) { b.b.visible = b.on && b.h > 0; b.b.scale.set(Math.max(.4, b.k), b.h || .01, Math.max(.4, b.k)); }
+    for (const b of [...this.beacons, ...this.stalls, ...this.cards, ...this.inns]) { b.b.visible = b.on && b.h > 0; b.b.scale.set(Math.max(.4, b.k), b.h || .01, Math.max(.4, b.k)); }
   }
   /** Halakan peta kepada satu daerah, atau seluruh negeri jika kosong. */
   focus(key, now) {
@@ -226,7 +227,7 @@ export class Engine {
     this.mu.uF.value.set(d * 1.25, d * 2.6); this.place3(this.cam, q, d, m); if (this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); } this.bloom.strength = .32; this.bloom.enabled = true; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.2;
     const P = this.dst.parts, r = reduced ? 1 : 1 - Math.exp(-dt * 7);
     for (const n of DK) { const p = P[n], sel = this.fk === n, hot = this.hk === n && !sel; p.s = lerp(p.s, hot ? 1 : sel ? .35 : 0, r); p.o = lerp(p.o, this.fk && !sel ? (hot ? .35 : .8) : 0, r); p.G.position.y = lerp(p.G.position.y, .6 + (hot ? .7 : sel ? .5 : 0) * Math.min(1, q.d / 60), r); p.u.uS.value = p.s; p.u.uO.value = p.o; const v = (1 + p.s * .7) * (1 - p.o * .8); p.wall.material.color.copy(p.c).multiplyScalar(.13 * v); p.line.material.color.copy(p.c).multiplyScalar(1.5 * v); p.top.copy(p.at).y += p.G.position.y + .2; }
-    [...this.beacons, ...this.stalls, ...this.cards].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar((.45 + f * 1.6) * b.k); b.rg.material.opacity = (1 - f) * .9; b.top.copy(b.v).y += P[b.d].G.position.y + (b.h || .3); });
+    [...this.beacons, ...this.stalls, ...this.cards, ...this.inns].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar((.45 + f * 1.6) * b.k); b.rg.material.opacity = (1 - f) * .9; b.top.copy(b.v).y += P[b.d].G.position.y + (b.h || .3); });
   }
   project(v) { const p = this._p ||= new THREE.Vector3(); p.copy(v).project(this.cam); return p.z < 1 && p.z > -1 ? [(p.x * .5 + .5) * this.w, (-p.y * .5 + .5) * this.h, p.z] : null; }
   heading() { const d = this._d ||= new THREE.Vector3(); this.cam.getWorldDirection(d); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; }
