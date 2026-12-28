@@ -45,6 +45,7 @@ const BASE = {
   'pasar-siti-khadijah': ['pasar', 180, 1, .1], 'istana-jahar': ['muzium', 25, .8, .1], 'masjid-muhammadi': ['masjid', 150, .3, .1], 'gelanggang-seni': ['stesen', 20, .7, .6], 'tambatan-diraja': ['tebing', 50, .8, .8], 'istana-batu': ['muzium', 20, .8, .1], 'bank-kerapu': ['muzium', 20, .8, .1], 'kampung-kraftangan': ['kraf', 35, .9, .1],
   'wat-photivihan': ['kuil', 40, .8, .5], 'wat-machimmaram': ['kuil', 35, .8, .5], 'wat-mai-suwankhiri': ['kuil', 15, .8, .5], 'pantai-sri-tujuh': ['pantai', 70, .9, .85], 'masjid-beijing': ['masjid', 120, .6, .2], 'masjid-kampung-laut': ['masjid', 60, .7, .2], 'pantai-irama': ['pantai', 150, .9, .85], 'jeram-pasu': ['air', 80, .9, .9],
   'jambatan-guillemard': ['stesen', 10, .6, .8], 'tangga-krai': ['tebing', 12, .5, .8], 'air-terjun-jelawang': ['air', 40, .9, .9], 'gua-musang': ['stesen', 12, .7, .8],
+  'gunung-reng': ['petang', 25, .8, .7], 'bukit-bakar': ['air', 60, .9, .9], 'menara-condong': ['kuil', 12, .7, .3], lojing: ['tengah', 60, 1, .6], 'pulau-suri': ['pagi', 120, .9, .8], 'masjid-brunei': ['masjid', 40, .7, .2], 'tok-bali': ['pantai', 60, .9, .85],
 };
 const SEAT = { pasar: 60, warung: 40, restoran: 55, kopitiam: 60, medan: 110, gerai: 15, pantai: 30, rumah: 10 };
 const stallCurve = (x, kind) => { const o = x.o; if (kind === 'pasar') return 'pasar'; if (!o) return kind === 'pantai' || kind === 'gerai' ? 'petang' : 'tengah'; return o[0] >= 900 ? 'malam' : o[0] >= 720 ? 'petang' : o[1] <= 840 ? 'pagi' : 'tengah'; };
@@ -53,19 +54,19 @@ const nice = (x) => x < 10 ? Math.max(0, Math.round(x)) : x < 100 ? Math.round(x
 
 /** Orang ramai di satu tempat. min = minit dalam hari, wet = 0 hingga 1 */
 export function crowd(p, date, min, wet = 0, D = dayInfo(date)) {
-  const s = p.spot && SPOTS[p.spot], b = s ? [stallCurve(s, p.kind), SEAT[p.kind], .7, p.kind === 'pantai' || p.kind === 'gerai' ? .5 : .15] : BASE[p.id] || ['kuil', 25, .7, .4], c = CURVE[b[0]], h = Math.min(23.99, Math.max(0, min / 60)) - .5, i = Math.max(0, Math.floor(h)), u = Math.min(1, Math.max(0, h - i));
-  let k = c[i] * (1 - u) + c[Math.min(23, i + 1)] * u, f = 1; const out = D.mons && ['pantai', 'air'].includes(b[0]);
+  const s = p.spot && SPOTS[p.spot], b = s ? [stallCurve(s, p.kind), SEAT[p.kind], .7, p.kind === 'pantai' || p.kind === 'gerai' ? .5 : .15] : p.c || BASE[p.id] || ['kuil', 25, .7, .4], c = CURVE[b[0]], h = Math.min(23.99, Math.max(0, min / 60)) - .5, i = Math.max(0, Math.floor(h)), u = Math.min(1, Math.max(0, h - i));
+  let k = c[i] * (1 - u) + c[Math.min(23, i + 1)] * u, f = 1; const out = D.mons && (['pantai', 'air'].includes(b[0]) || !!p.card && !!p.wet);
   if (D.hol) f = Math.max(f, 4.6); if (D.rush) f = Math.max(f, 4.2); if (D.sch.length) f = Math.max(f, D.sch.length > 1 ? 3.4 : 2.4); if (D.wk) f = f > 1 ? f * 1.15 : 1.8; if (D.date.endsWith('-01-01') || D.date.endsWith('-12-31')) f = Math.max(f, 3);
   if (D.fast) { if (s) { k *= min < 960 ? .08 : 1.2; } else if (b[0] === 'pasar') { f = Math.max(f, 2.5); k = Math.max(k * .7, Math.exp(-(((min / 60 - 16.5) / 1.8) ** 2))); } else f *= .7; }
   f = 1 + (f - 1) * b[2]; f *= 1 - wet * b[3]; if (out) f *= .3;
   if (b[0] === 'masjid' && D.w === 5 && min >= 735 && min <= 870) { k = 1; f = Math.max(f, 5); }
   if (p.id === 'gelanggang-seni' && [1, 3, 6].includes(D.w) && !D.mons && min >= 900 && min <= 1050) { k = 1; f *= 4; }
-  let shut = false; if (s?.o) shut = s.o[2]?.includes(D.w) || !(min >= s.o[0] && min <= s.o[1] || min + 1440 <= s.o[1]); else if (p.closedFri) shut = D.w === 5 || min < 510 || min > 1005; else if (p.id === 'pasar-siti-khadijah') shut = min < 420 || min > 1110; else if (p.id === 'kampung-kraftangan') shut = D.w === 5 || min < 480 || min > 1020; else if (!['masjid', 'tebing', 'pantai'].includes(b[0])) shut = min < 420 || min > 1140;
+  const o = s?.o || p.o; let shut = false; if (p.shut) shut = true; else if (o) shut = o[2]?.includes(D.w) || !(min >= o[0] && min <= o[1] || min + 1440 <= o[1]); else if (p.closedFri) shut = D.w === 5 || min < 510 || min > 1005; else if (p.id === 'pasar-siti-khadijah') shut = min < 420 || min > 1110; else if (p.id === 'kampung-kraftangan') shut = D.w === 5 || min < 480 || min > 1020; else if (!['masjid', 'tebing', 'pantai'].includes(b[0])) shut = min < 420 || min > 1140;
   const r = shut ? 0 : k * f, n = r * b[1]; return { r, shut, lv: r < .4 ? 0 : r < 1.15 ? 1 : r < 2.6 ? 2 : 3, lo: nice(n * .6), hi: Math.max(5, nice(n * 1.5)), mons: out };
 }
 /** Trafik di sekitar tempat, 0 hingga 3, dan pekali masa memandu */
 export function traffic(p, date, min, wet = 0, D = dayInfo(date)) {
-  const h = min / 60, g = (c, w, a) => a * Math.exp(-(((h - c) / w) ** 2)), kb = p.town === 'Kota Bharu', high = /Gua Musang|Kuala Krai|Machang|Tanah Merah|Pasir Puteh/.test(p.town);
+  const h = min / 60, g = (c, w, a) => a * Math.exp(-(((h - c) / w) ** 2)), kb = p.town === 'Kota Bharu', high = /Gua Musang|Kuala Krai|Machang|Tanah Merah|Pasir Puteh|Jeli|Lojing/.test(p.town);
   let v = D.wk || D.hol ? g(11.5, 2, .8) + g(17.5, 2.2, 1) : g(7.6, .8, D.sch.includes('a') ? .7 : 1.15) + g(13, .9, .75) + g(17.6, 1.1, 1.25) + .15; v *= kb ? 1.45 : high ? .75 : .65;
   if (D.w === 5 && h > 11.8 && h < 14.6) v += kb ? .9 : .5; if (D.sch.length) v *= 1.25; if (D.hol && !D.rush) v *= 1.2; if (D.rush) v = v * 1.35 + (high ? 1.1 : .5) * (h > 8 && h < 23 ? 1 : .3); if (D.fast && h > 16 && h < 19) v += .7; v += wet * .35 * (h > 6 && h < 22 ? 1 : 0);
   if (p.id === 'pasar-siti-khadijah' || p.spot === 'pasar') v += g(10, 1.6, .5); const lv = v < .55 ? 0 : v < 1.15 ? 1 : v < 1.9 ? 2 : 3; return { v, lv, k: [1, 1.15, 1.35, 1.7][lv] };

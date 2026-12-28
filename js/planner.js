@@ -1,11 +1,12 @@
 // Penyusun percutian: amaran waktu, susunan laluan terbaik dan jadual automatik. Fungsi tulen, tiada DOM.
 import { PLACES, leg } from './places.js';
 import { SPOTS } from './food.js';
+import { MORE } from './more.js';
 import { asPlace } from './spots.js';
 import { fromStart, between } from './starts.js';
 import { dayInfo, crowd, traffic, addDays } from './crowd.js';
 
-const STALLS = Object.keys(SPOTS).map(asPlace), P = new Map([...PLACES, ...STALLS].map((p) => [p.id, p])), key = (id) => id.replace('makan-', '');
+const STALLS = Object.keys(SPOTS).map(asPlace), P = new Map([...PLACES, ...STALLS, ...MORE].map((p) => [p.id, p])), key = (id) => id.replace('makan-', '');
 const SWIM = ['pantai-irama', 'pantai-sri-tujuh'], FLOOD = ['jambatan-guillemard', 'tangga-krai'];
 export const PARK = 5; // minit untuk letak kereta dan berjalan
 
@@ -13,14 +14,17 @@ export const PARK = 5; // minit untuk letak kereta dan berjalan
 export function rules(p, at, date) {
   const w = [], d = new Date(date + 'T12:00:00Z'), day = d.getUTCDay(), mo = d.getUTCMonth(), mons = mo >= 10 || mo <= 1, say = (s, a, b) => w.push([s, a, b]), x = p.spot && SPOTS[p.spot], O = x?.o;
   if (O) { if (O[2]?.includes(day)) say(3, `Tutup pada hari ini. ${x.h[0]}.`, `Closed on this day. ${x.h[1]}.`); else if (at < O[0] || at + 30 > O[1]) say(3, `Di luar waktu buka. ${x.h[0]}.`, `Outside opening hours. ${x.h[1]}.`); } else if (x) say(1, 'Sahkan waktu buka dahulu.', 'Confirm opening hours first.');
+  if (p.shut) { say(3, p.status[1][0], p.status[1][1]); return w; }
+  if (!x && p.o) { const h = p.h || p.facts[0][1]; if (p.o[2]?.includes(day)) say(3, `Tutup pada hari ini. ${h[0]}.`, `Closed on this day. ${h[1]}.`); else if (at < p.o[0] || at + 30 > p.o[1]) say(3, `Di luar waktu buka. ${h[0]}.`, `Outside opening hours. ${h[1]}.`); }
   if (p.closedFri && day === 5) say(3, 'Tutup hari Jumaat.', 'Closed on Fridays.'); if (p.closedFri && (at < 510 || at > 975)) say(3, 'Di luar waktu buka 8.30 pagi hingga 4.45 petang.', 'Outside opening hours, 8.30 am to 4.45 pm.');
   if (p.show) { if (![1, 3, 6].includes(day)) say(2, 'Tiada persembahan hari ini. Hari persembahan ialah Isnin, Rabu dan Sabtu.', 'No show on this day. Shows are on Monday, Wednesday and Saturday.'); else if (at < 885 || at > 1020) say(2, 'Persembahan bermula 3.30 petang.', 'The show starts at 3.30 pm.'); if (mons) say(1, 'Mungkin tutup semasa monsun. Telefon dahulu.', 'May be closed in the monsoon. Call ahead.'); }
   if (p.mosque && day === 5 && at > 700 && at < 870) say(3, 'Waktu solat Jumaat. Ubah masa lawatan.', 'Friday prayers. Change the visit time.'); else if (p.mosque) for (const q of [[785, 825], [990, 1020], [1130, 1165], [1215, 1245]]) if (at >= q[0] && at < q[1]) { say(2, 'Hampir waktu solat. Tetamu mungkin perlu menunggu.', 'Close to a prayer time. Guests may need to wait.'); break; }
   if (p.id === 'pasar-siti-khadijah' && (at < 420 || at > 1005)) say(3, 'Pasar biasanya buka 7.00 pagi hingga 5.30 petang.', 'The market usually opens 7.00 am to 5.30 pm.');
   if (p.id === 'kampung-kraftangan') { if (day === 5) say(3, 'Biasanya tutup hari Jumaat.', 'Usually closed on Fridays.'); else if (at < 480 || at > (day === 4 ? 900 : 990)) say(3, day === 4 ? 'Khamis biasanya tutup 3.30 petang.' : 'Biasanya buka 8 pagi hingga 5 petang.', day === 4 ? 'Usually closes 3.30 pm on Thursdays.' : 'Usually open 8 am to 5 pm.'); else if (at >= 765 && at < 840) say(2, 'Rehat tengah hari 1 hingga 2 petang.', 'Midday break from 1 to 2 pm.'); }
-  if (SWIM.includes(p.id) && (mons || mo === 2)) say(1, 'Musim monsun. Jangan mandi laut.', 'Monsoon season. No swimming.'); if (p.id === 'air-terjun-jelawang' && mons) say(1, 'Jangan mendaki waktu monsun.', 'Do not hike in the monsoon.');
-  if (p.id === 'jeram-pasu' && mons) say(1, 'Musim monsun. Risiko kepala air, jangan mandi.', 'Monsoon season. Flash surge risk, no bathing.'); if (FLOOD.includes(p.id) && mons) say(1, 'Musim monsun. Semak amaran banjir Sungai Kelantan.', 'Monsoon season. Check Kelantan River flood warnings.');
-  if (!p.spot && !p.mosque && !SWIM.includes(p.id) && p.id !== 'tambatan-diraja' && at + p.min > 1140) say(2, 'Hari sudah gelap sebelum lawatan tamat.', 'It will be dark before the visit ends.');
+  const sea = p.sea || SWIM.includes(p.id);
+  if (sea && (mons || mo === 2)) say(1, 'Musim monsun. Jangan mandi laut.', 'Monsoon season. No swimming.'); if (p.id === 'air-terjun-jelawang' && mons) say(1, 'Jangan mendaki waktu monsun.', 'Do not hike in the monsoon.');
+  if (p.id === 'jeram-pasu' && mons) say(1, 'Musim monsun. Risiko kepala air, jangan mandi.', 'Monsoon season. Flash surge risk, no bathing.'); if (p.wet && mons) say(1, p.dock ? 'Musim monsun. Bot mungkin tidak bergerak, telefon jeti dahulu.' : 'Musim monsun. Risiko kepala air dan laluan licin.', p.dock ? 'Monsoon season. Boats may not run, call the jetty first.' : 'Monsoon season. Flash surges and slippery paths are a risk.'); if (FLOOD.includes(p.id) && mons) say(1, 'Musim monsun. Semak amaran banjir Sungai Kelantan.', 'Monsoon season. Check Kelantan River flood warnings.');
+  if (!p.spot && !p.mosque && !sea && !(p.o?.[1] > 1200) && p.id !== 'tambatan-diraja' && at + p.min > 1140) say(2, 'Hari sudah gelap sebelum lawatan tamat.', 'It will be dark before the visit ends.');
   return w;
 }
 
@@ -55,8 +59,9 @@ export const LIKES = [['budaya', ['Budaya dan sejarah', 'Culture and history']],
 const VALUE = { // [nilai, minat]
   'pasar-siti-khadijah': [100, 'budaya', 'makan'], 'istana-jahar': [74, 'budaya'], 'masjid-muhammadi': [44, 'kuil', 'budaya'], 'gelanggang-seni': [40, 'budaya'], 'tambatan-diraja': [46, 'alam', 'budaya'], 'istana-batu': [44, 'budaya'], 'bank-kerapu': [46, 'budaya'], 'kampung-kraftangan': [62, 'budaya'],
   'wat-photivihan': [84, 'kuil'], 'wat-machimmaram': [72, 'kuil'], 'wat-mai-suwankhiri': [48, 'kuil'], 'pantai-sri-tujuh': [48, 'alam'], 'masjid-beijing': [70, 'kuil'], 'masjid-kampung-laut': [70, 'kuil', 'budaya'], 'pantai-irama': [66, 'alam'], 'jeram-pasu': [62, 'alam'], 'jambatan-guillemard': [46, 'budaya'], 'tangga-krai': [30, 'budaya'], 'air-terjun-jelawang': [80, 'alam'], 'gua-musang': [58, 'alam', 'budaya'],
+  'gunung-reng': [52, 'alam', 'budaya'], 'bukit-bakar': [50, 'alam'], 'menara-condong': [46, 'kuil', 'budaya'], lojing: [70, 'alam'], 'pulau-suri': [68, 'makan', 'budaya'], 'masjid-brunei': [60, 'kuil'], 'tok-bali': [50, 'alam'],
 };
-const RISK = { 'jeram-pasu': 200, 'air-terjun-jelawang': 200, 'pantai-irama': 26, 'pantai-sri-tujuh': 26, 'tangga-krai': 30, 'jambatan-guillemard': 24, 'tambatan-diraja': 12, 'gua-musang': 40 }; // potongan nilai waktu monsun
+const RISK = { 'jeram-pasu': 200, 'air-terjun-jelawang': 200, 'pantai-irama': 26, 'pantai-sri-tujuh': 26, 'tangga-krai': 30, 'jambatan-guillemard': 24, 'tambatan-diraja': 12, 'gua-musang': 40, 'bukit-bakar': 200, 'gunung-reng': 40, lojing: 40, 'pulau-suri': 45, 'tok-bali': 26 }; // potongan nilai waktu monsun
 
 /** Titik mula dan akhir hari ke i. trip: { mode, station, stay, days, date, start, back } */
 export function ends(trip, i) { const rail = trip.mode === 'ecrl', last = i === trip.days - 1; return { from: rail && !i ? trip.station : trip.stay, to: rail && last ? trip.station : trip.back === false ? null : trip.stay, date: addDays(trip.date, i), start: trip.starts?.[i] ?? (i ? 510 : trip.start) }; }

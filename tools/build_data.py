@@ -27,11 +27,21 @@ AREAS = {
     'wmai':   (6.17807, 102.18858, 700, '132230223'),
     'krai':   (5.53083, 102.19636, 850, '132232001'),
     'gmus':   (4.88390, 101.96928, 1000, '132232003'),
+    'reng':   (5.71560, 101.74640, 1000, '132230222'),
+    'bakar':  (5.72000, 102.26000, 900, '132230223'),
+    'lojing': (4.67490, 101.48710, 1100, '132232002'),
+    'brunei': (5.93460, 102.12986, 1000, '132230223'),
+    'condong': (5.85888, 102.22815, 700, '132230223'),
+    'suri':   (6.21630, 102.22290, 900, '132230223'),
+    'bali':   (5.90000, 102.47850, 1200, '132230223'),
 }
 # Kawasan berbukit: folder DEM, zum, jejari, bilangan titik, aras sungai, had tanah pamah yang diratakan
 HILLY = {
     'krai': ('kraidem', 14, 1300, 131, 23, 0),
     'gmus': ('gmusdem', 14, 1500, 201, 83, 20),
+    'reng': ('rengdem', 14, 1500, 201, 82, 0),
+    'bakar': ('bakardem', 14, 1400, 187, 62, 0),
+    'lojing': ('lojingdem', 14, 1800, 201, 600, 0),
 }
 ROADW = dict(trunk=15, primary=14, secondary=11, tertiary=9, unclassified=6.5, residential=6, living_street=6,
              service=4.2, track=3, footway=2, path=1.5, pedestrian=5, trunk_link=7, primary_link=7,
@@ -68,6 +78,13 @@ def lines(g):
     return [l for p in getattr(g, 'geoms', []) for l in lines(p)]
 
 
+def solid(p):
+    """Belah poligon berlubang (pulau di tengah air) kepada kepingan tanpa lubang"""
+    if not p.interiors: return [p]
+    c = Polygon(p.interiors[0]).centroid.x; a, b, d, e = p.bounds
+    return [r for w in (box(a - 1, b - 1, c, e + 1), box(c, b - 1, d + 1, e + 1)) for q in polys(p.intersection(w)) for r in solid(q)]
+
+
 def ring(p):
     c = list(p.exterior.coords)[:-1]
     a = sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(len(c)))
@@ -78,7 +95,7 @@ def build(name, la0, lo0, R, qk):
     P = projector(la0, lo0)
     clip = box(-R, -R, R, R)
     els = json.load(open(f'{SRC}/osm/{name}.json'))['elements']
-    B, roads, areas, rivers, trees, seen = [], [], [], [], [], set()
+    B, roads, areas, rivers, trees, seen, coast = [], [], [], [], [], set(), []
 
     def geo(g): return [P(q['lon'], q['lat']) for q in g if q]
 
@@ -91,6 +108,8 @@ def build(name, la0, lo0, R, qk):
         if e['type'] == 'relation':
             ls = [LineString(geo(m['geometry'])) for m in e.get('members', []) if m.get('geometry') and m.get('role') in ('outer', '') and len(m['geometry']) > 1]
             g = unary_union(list(polygonize(unary_union(ls)))) if ls else Polygon()
+            hl = [LineString(geo(m['geometry'])) for m in e.get('members', []) if m.get('geometry') and m.get('role') == 'inner' and len(m['geometry']) > 1]
+            if hl and t.get('natural') == 'water': g = g.difference(unary_union(list(polygonize(unary_union(hl)))))
         else:
             pts = geo(e.get('geometry', []))
             if len(pts) < 2: continue
@@ -110,20 +129,24 @@ def build(name, la0, lo0, R, qk):
             w = dict(river=16, canal=8, stream=4, ditch=2.5).get(t['waterway'])
             if w and not (name == 'kota' and t['waterway'] == 'river'):
                 for l in lines(g.intersection(clip)): rivers.append([w] + dm(l.simplify(.8).coords))
-        elif t.get('natural') == 'coastline':
-            c = list(g.coords)  # laut di sebelah kanan arah garisan
-            (x0, z0), (x1, z1) = c[0], c[-1]
-            d = math.hypot(x1 - x0, z1 - z0); nx, nz = -(z1 - z0) / d, (x1 - x0) / d
-            ux, uz = (x1 - x0) / d, (z1 - z0) / d; F = 9000
-            a, b = (x1 + ux * F, z1 + uz * F), (x0 - ux * F, z0 - uz * F)
-            sea = Polygon([b] + c + [a, (a[0] + nx * F, a[1] + nz * F), (b[0] + nx * F, b[1] + nz * F)]).buffer(0)
-            for p in polys(sea.intersection(box(-R * 5, -R * 5, R * 5, R * 5))): areas.append(['sea'] + dm(ring(p.simplify(1))))
+        elif t.get('natural') == 'coastline': coast.append(g)
         else:
             k = next((v for (a, b), v in KIND.items() if t.get(a) == b), None)
             if t.get('waterway') == 'river': k = 'water'
+            if t.get('generator:method') == 'photovoltaic': k = 'solar'
             if k:
-                for p in polys(g.intersection(clip)):
+                for p in [r for q in polys(g.intersection(clip)) for r in solid(q)]:
                     if p.area > 40: areas.append([k] + dm(ring(p.simplify(.8))))
+    # Pesisir digabungkan dahulu supaya laut dibina sekali sahaja; laut di sebelah kanan arah garisan
+    for g in lines(linemerge(coast) if len(coast) > 1 else coast[0]) if coast else []:
+        c = list(g.coords)
+        if c[0] == c[-1] or g.distance(clip) > 0: continue
+        (x0, z0), (x1, z1) = c[0], c[-1]
+        d = math.hypot(x1 - x0, z1 - z0); nx, nz = -(z1 - z0) / d, (x1 - x0) / d
+        ux, uz = (x1 - x0) / d, (z1 - z0) / d; F = 9000
+        a, b = (x1 + ux * F, z1 + uz * F), (x0 - ux * F, z0 - uz * F)
+        sea = Polygon([b] + c + [a, (a[0] + nx * F, a[1] + nz * F), (b[0] + nx * F, b[1] + nz * F)]).buffer(0)
+        for p in polys(sea.intersection(box(-R * 5, -R * 5, R * 5, R * 5))): areas.append(['sea'] + dm(ring(p.simplify(1))))
     # Bangunan Microsoft yang belum ada dalam OSM
     tree = STRtree([b[0] for b in B]) if B else None
     dlat, dlon = R / 110574, R / (111320 * math.cos(math.radians(la0)))

@@ -7,7 +7,8 @@ Web app 3D untuk pemandu pelancong yang membawa tetamu ke Kelantan. Pilih tempat
 ## Apa yang ada
 
 * **Peta ikut daerah**: Kelantan dipecahkan kepada 11 kepingan 3D, iaitu 10 jajahan dan Lojing. Tekan satu daerah pada peta atau pilih dalam menu untuk zum masuk dan melihat hanya tempat serta tempat makan di situ.
-* Dua puluh tempat. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang dan Gua Musang.
+* Dua puluh tujuh tempat dalam 3D. Kota Bharu: Pasar Besar Siti Khadijah, Istana Jahar, Masjid Muhammadi, Gelanggang Seni, Tambatan Diraja, Istana Batu, Bank Kerapu, Kampung Kraftangan. Luar bandar: Wat Photivihan, Wat Machimmaram, Wat Mai Suwankhiri, Pantai Sri Tujuh, Masjid Beijing, Masjid Kampung Laut, Pantai Irama, Jeram Pasu, Jambatan Guillemard, Tangga Krai, Air Terjun Jelawang, Gua Musang, Gunung Reng, Bukit Bakar, Menara Condong Pulai Chondong, Tanah Tinggi Lojing, Pasar Terapung Pulau Suri, Masjid Brunei Darussalam dan Tok Bali.
+* **Kad panduan**: 35 lagi tempat menarik di semua daerah tanpa 3D, seperti muzium, pantai, kuil, air terjun, kolam air panas dan gua. Setiap kad ada status, waktu, bayaran, tip, jangkaan orang ramai dan sumber, serta boleh dimasukkan ke dalam jadual. Tempat yang ditutup turut disenaraikan supaya pemandu tidak tersilap bawa tetamu.
 * Mod **Dron** dan **Berdiri 360**, tiga titik berdiri bagi setiap tempat, dengan nota yang boleh ditekan.
 * Masa dalam sehari, hujan monsun, dan pilihan ikut waktu serta cuaca Kelantan sekarang (Open Meteo).
 * Bunyi latar yang ikut tempat, waktu, hujan dan dron: pasar, kedai makan, kuali, ombak, air terjun, burung, cengkerik dan jalan raya. Bermula selepas sentuhan pertama, dan boleh dimatikan dengan butang bunyi.
@@ -26,7 +27,7 @@ Tiada langkah binaan. Hidangkan folder ini dengan mana mana pelayan statik:
 python3 -m http.server 8000
 ```
 
-Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#daerah-tumpat` untuk daerah, `/#makan-daerah-tumpat` untuk tempat makan dalam daerah, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
+Kemudian buka `http://localhost:8000`. Pautan terus: `/#istana-jahar` untuk tempat, `/#muzium-wau` untuk kad panduan, `/#daerah-tumpat` untuk daerah, `/#makan-daerah-tumpat` untuk tempat makan dalam daerah, `/#makan` untuk peta makanan, `/#hidangan-kerabu` untuk hidangan dan `/#makan-lieniey` untuk gerai.
 
 ## Tambah foto 360 sebenar
 
@@ -59,6 +60,7 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 | Fail | Kandungan |
 | --- | --- |
 | `js/places.js` | Semua teks panduan, titik berdiri, fakta dan sumber. Kemas kini di sini. |
+| `js/more.js` | Kad panduan tempat tanpa 3D: status, waktu, bayaran, tip dan sumber. Kemas kini di sini. |
 | `js/food.js` | Hidangan, kuih, gerai, waktu dan sumber. Kemas kini di sini apabila gerai pindah atau tutup. |
 | `js/food3d.js`, `img/food/` | Model 3D setiap hidangan, dan gambar kecil yang dihasilkan daripada model itu |
 | `js/spots.js`, `js/stalls.js` | Jenis kedai, sudut pandang dan binaan 3D setiap tempat makan |
@@ -66,10 +68,10 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 | `js/daerah.js`, `data/daerah.json` | Nama, warna dan sempadan daerah, serta kepingan 3D peta |
 | `js/crowd.js` | Cuti, musim, acara, dan model anggaran orang ramai serta trafik. Tambah cuti tahun baharu di sini. |
 | `js/planner.js`, `js/starts.js` | Penyusun percutian, stesen ECRL dan kawasan menginap |
-| `js/legs.js` | Jarak dan masa memandu antara semua tempat dan gerai |
+| `js/legs.js` | Jarak dan masa memandu antara semua tempat, kad dan gerai |
 | `js/photos.js` | Senarai foto, pengarang dan lesen |
 | `js/pano.js`, `pano/` | Foto 360 sebenar: simpanan, senarai dan eksport ZIP |
-| `js/landmarks.js`, `js/landmarks2.js`, `js/landmarks3.js` | Model 3D setiap mercu tanda |
+| `js/landmarks.js`, `js/landmarks2.js`, `js/landmarks3.js`, `js/landmarks4.js` | Model 3D setiap mercu tanda |
 | `js/world.js`, `js/sky.js`, `js/core.js` | Bandar, langit, cuaca, bahan dan kesan imbasan |
 | `js/engine.js` | Kamera, peralihan dan gelung paparan |
 | `js/main.js` | Antara muka |
@@ -77,7 +79,9 @@ Boleh juga disunting sendiri dalam `pano/senarai.json`:
 
 ## Ketepatan
 
-Bangunan, jalan, sungai dan rupa bumi mengikut data peta sebenar. Mercu tanda dibina semula berpandukan foto, jadi butiran kecil mungkin berbeza. Ini bukan imej langsung. Fakta disemak pada 26 Disember 2026 dan perlu disahkan semula sebelum membawa tetamu. Waktu gerai datang daripada artikel dan media, bukan daripada gerai sendiri. 
+Bangunan, jalan, sungai dan rupa bumi mengikut data peta sebenar. Mercu tanda dibina semula berpandukan foto, jadi butiran kecil mungkin berbeza. Ini bukan imej langsung. Fakta disemak pada 28 Disember 2026 dan perlu disahkan semula sebelum membawa tetamu. Waktu gerai datang daripada artikel dan media, bukan daripada gerai sendiri.
+
+Kad panduan yang titik petanya dianggar menyatakan perkara itu di dalam kad. Kedudukan tepat Menara Condong juga anggaran. Bunga Rafflesia dalam 3D diletakkan di sebelah R&R Lojing sebagai model sahaja, kerana bunga sebenar berada di dalam hutan dan perlu pemandu.
 
 Tempat makan dalam 3D ialah gambaran. Ia dibina mengikut jenis kedai dan hidangan yang dijual, bukan mengikut rupa sebenar premis, dan perkara ini dinyatakan dalam aplikasi. Kedudukan gerai di peta dianggar pada peringkat jalan atau kampung, jadi gunakan Google Maps untuk arah tepat. Foto 360 sebenar boleh ditambah bagi setiap gerai dengan cara yang sama seperti tempat lawatan, menggunakan kunci seperti `makan-lieniey`. Model makanan ialah lukisan 3D, bukan foto.
 

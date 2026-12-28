@@ -10,7 +10,9 @@ import { buildWorld, keep } from './world.js';
 import * as L from './landmarks.js';
 import * as M from './landmarks2.js';
 import * as N from './landmarks3.js';
+import * as O from './landmarks4.js';
 import { PLACES } from './places.js';
+import { MORE } from './more.js';
 import { SPOTS } from './food.js';
 import { asPlace } from './spots.js';
 import { buildDistricts, dstOf, DK } from './daerah.js';
@@ -34,6 +36,13 @@ const AREA = {
   wmai: { seed: 41, trees: 2100, palm: .42, ground: '#75823f', yard: '#b3a27c', far: '#5f7238', focus: [0, 0], low: 1, skip: [1450307763, 1450307735, 1450307731, 1450307757], clear: [[7, -2, 31], [-46, -9, 19], [-6, 30, 15], [-30, 30, 21], [-68, 41, 33], [-36, 63, 7]], paint: [['#85817a', -30, 26, 17], ['#85817a', -24, 36, 14], ['#85817a', -40, 16, 11], ['#85817a', -36, 50, 10]], build: [N.watMai], noRoad: (x, z) => Math.hypot(x + 14, z - 10) < 42 },
   krai: { seed: 43, trees: 2300, palm: .22, ground: '#6d7f40', yard: '#a89c80', far: '#4f6632', water: 0x7d6440, stream: 0x6f5c3c, farY: -4, focus: [0, 0], clear: [[18, 10, 17], [-8, 10, 14], [41, 10, 6]], relief: N.kraiRelief, noRiver: (r) => r[0] >= 16, build: [N.tanggaKrai], noTree: (x, z) => x > -45 && x < 48 && z > -66 && z < 86, noRoad: (x, z) => x > -45 && x < 34 && Math.abs(z - 4) < 22, treeTop: 400 },
   gmus: { seed: 47, trees: 1500, palm: .2, ground: '#75853f', yard: '#a89c80', far: '#4b6430', stream: 0x6f6644, farY: 5, focus: [-60, -40], clear: [[-2, 5, 40], [-34, 42, 24], [28, -36, 24], [-24, -26, 26], [22, 38, 24]], relief: N.musangRelief, wild: [36, 52], treeTop: 16, rock: [.4, .375, .32], shadow: 210, build: [N.guaMusang] },
+  reng: { seed: 53, trees: 2300, palm: .2, ground: '#75853f', yard: '#a89c80', far: '#4b6430', farY: -4, focus: [-90, 60], clear: [[-86, 78, 42]], relief: O.rengRelief, noRiver: () => true, noTree: O.rengOpen, noRoad: (x, z) => Math.hypot(x + 88, z - 84) < 30, after2d: O.rengGround, wild: [40, 58], treeTop: 60, rock: [.42, .39, .33], shadow: 230, build: [O.gunungReng] },
+  bakar: { seed: 59, trees: 2300, palm: .06, ground: '#5f7434', yard: '#a3946f', far: '#41592b', farY: -4, focus: [30, 130], clear: [[-65, 64, 34], [30, 172, 24], [67, 128, 14], [80, 91, 10], [-210, -4, 16], [-30, 97, 9]], relief: O.bakarRelief, noRiver: () => true, noTree: O.bakarOpen, after2d: O.bakarGround, wild: [34, 52], open: [[-6, 104, 16], [2, 188, 24], [36, 140, 30], [-207, -2, 16]], treeTop: 260, shadow: 170, build: [O.bukitBakar] },
+  lojing: { seed: 61, trees: 2300, palm: .02, ground: '#667a3a', yard: '#a3946f', far: '#3f5a2c', farY: -4, focus: [280, 480], clear: [[330, 490, 46], [330, 545, 36], [330, 450, 24]], relief: O.lojingRelief, noRiver: () => true, noTree: O.lojingOpen, after2d: O.lojingGround, wild: [96, 124], open: [[320, 500, 80], [398, 346, 82], [250, 480, 30]], treeTop: 420, shadow: 200, build: [O.lojing] },
+  condong: { seed: 67, trees: 1700, palm: .42, ground: '#75823f', yard: '#b3a27c', far: '#5f7238', focus: [0, 0], skip: [322812657], clear: [[-2, 28, 44], [-62, -74, 50]], paint: [['#a89c86', 4, 2, 15], ['#a89c86', -14, 24, 12], ['#a49a88', -30, -52, 22]], build: [O.condong], noRoad: (x, z) => Math.hypot(x + 4, z - 4) < 20 },
+  suri: { seed: 71, trees: 1300, palm: .72, ground: '#6f8040', yard: '#b3a27c', far: '#5a7036', sea: 0x3f6a58, water: 0x5f6440, focus: [-60, 0], clear: [[0, 4, 44], [-39, -13, 8]], build: [O.pulauSuri], noTree: (x, z) => x > -112 && x < 84 && z > -112 && z < 24 },
+  brunei: { seed: 73, trees: 1500, palm: .3, ground: '#76853f', yard: '#b3a27c', far: '#5f7238', water: 0x3f665c, focus: [60, 20], clear: [[-3, 8, 28], [44, -60, 42]], build: [O.masjidBrunei], noTree: (x, z) => Math.hypot(x - 6, z) < 40 || x < 4 && z > -60 && z < 80 },
+  bali: { seed: 79, trees: 1700, palm: .45, ground: '#7d8748', yard: '#bfae86', far: '#61753a', sea: 0x2f6a66, water: 0x4a6656, focus: [240, 80], clear: [[890, 520, 56]], build: [O.tokBali], noTree: (x, z) => O.baliShore(x, z) < 46 || x > 860 && z < 640 || x > 530 && z < 330, after2d: O.baliGround },
 };
 
 export class Engine {
@@ -67,17 +76,17 @@ export class Engine {
     G.add(new THREE.Mesh(g, mat)); const sea = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2).translate(0, -.52, 0), new THREE.MeshBasicMaterial({ color: 0x03090d })); G.add(sea);
     const Q = this.dst = buildDistricts(D, J, this.mu.uF); G.add(Q.group);
     const mk = (id, ll, c, r) => { const d = dstOf(ll), v = Q.xy(...ll), b = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6).translate(0, .5, 0), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .8 })), rg = new THREE.Mesh(new THREE.RingGeometry(.5 * r, .62 * r, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c, transparent: true, side: THREE.DoubleSide, depthWrite: false })); b.position.copy(v); rg.position.copy(v).y += .1; Q.parts[d].G.add(b, rg); return { id, v, b, rg, d, h: 0, top: v.clone() }; };
-    this.beacons = PLACES.map((q) => mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1));
+    this.beacons = PLACES.map((q) => mk(q.id, q.ll, new THREE.Color(.5, 2.6, 1.6), 1)); this.cards = MORE.map((q) => mk(q.id, q.ll, new THREE.Color(1.5, 1.9, 2.1), .7));
     this.stalls = Object.entries(SPOTS).map(([k, q]) => ({ ...mk('makan-' + k, q.ll, new THREE.Color(2.7, 1.5, .4), .8), key: k, town: q.t })); this.mapView = { yaw: .2, pitch: .86, z: 1 }; this.focus(null, true); this.mapSet(false);
     this.mapScene = new THREE.Scene(); this.mapScene.background = new THREE.Color(.004, .014, .02); this.mapScene.add(G);
   }
   /** Peta tempat atau peta makan. keys: hanya gerai tertentu. dst: hanya satu daerah. Titik yang rapat dikumpulkan supaya label tidak bertindih. */
   mapSet(food, keys, dst) {
     const D = this.goal.d, on = []; this.clusters = [];
-    [[this.beacons, !food], [this.stalls, food]].forEach(([L, act]) => L.forEach((b) => { b.on = act && (!keys || keys.includes(b.key)) && (!dst || b.d === dst); b.rg.visible = act ? b.on : false; b.k = D / 96; b.h = 0; if (b.on) on.push(b); }));
+    [[this.beacons, !food], [this.stalls, food], [this.cards, !food && !!dst]].forEach(([L, act]) => L.forEach((b) => { b.on = act && (!keys || keys.includes(b.key)) && (!dst || b.d === dst); b.rg.visible = act ? b.on : false; b.k = D / 96; b.h = 0; if (b.on) on.push(b); }));
     if (keys) on.forEach((b, i) => { b.h = (6 + i % 4) * D / 96; });
     else if (dst) { for (const b of on) { const c = this.clusters.find((q) => q.items[0].v.distanceTo(b.v) < D * .055); c ? c.items.push(b) : this.clusters.push({ items: [b], top: b.top }); } this.clusters.forEach((c, i) => { c.items[0].h = D * (.06 + i % 3 * .022); }); }
-    for (const b of [...this.beacons, ...this.stalls]) { b.b.visible = b.on && b.h > 0; b.b.scale.set(Math.max(.4, b.k), b.h || .01, Math.max(.4, b.k)); }
+    for (const b of [...this.beacons, ...this.stalls, ...this.cards]) { b.b.visible = b.on && b.h > 0; b.b.scale.set(Math.max(.4, b.k), b.h || .01, Math.max(.4, b.k)); }
   }
   /** Halakan peta kepada satu daerah, atau seluruh negeri jika kosong. */
   focus(key, now) {
@@ -217,7 +226,7 @@ export class Engine {
     this.mu.uF.value.set(d * 1.25, d * 2.6); this.place3(this.cam, q, d, m); if (this.cam.fov !== 42) { this.cam.fov = 42; this.cam.updateProjectionMatrix(); } this.bloom.strength = .32; this.bloom.enabled = true; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.2;
     const P = this.dst.parts, r = reduced ? 1 : 1 - Math.exp(-dt * 7);
     for (const n of DK) { const p = P[n], sel = this.fk === n, hot = this.hk === n && !sel; p.s = lerp(p.s, hot ? 1 : sel ? .35 : 0, r); p.o = lerp(p.o, this.fk && !sel ? (hot ? .35 : .8) : 0, r); p.G.position.y = lerp(p.G.position.y, .6 + (hot ? .7 : sel ? .5 : 0) * Math.min(1, q.d / 60), r); p.u.uS.value = p.s; p.u.uO.value = p.o; const v = (1 + p.s * .7) * (1 - p.o * .8); p.wall.material.color.copy(p.c).multiplyScalar(.13 * v); p.line.material.color.copy(p.c).multiplyScalar(1.5 * v); p.top.copy(p.at).y += p.G.position.y + .2; }
-    [...this.beacons, ...this.stalls].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar((.45 + f * 1.6) * b.k); b.rg.material.opacity = (1 - f) * .9; b.top.copy(b.v).y += P[b.d].G.position.y + (b.h || .3); });
+    [...this.beacons, ...this.stalls, ...this.cards].forEach((b, i) => { const f = b.on ? (this.t * .5 + i * .23) % 1 : .1; b.rg.scale.setScalar((.45 + f * 1.6) * b.k); b.rg.material.opacity = (1 - f) * .9; b.top.copy(b.v).y += P[b.d].G.position.y + (b.h || .3); });
   }
   project(v) { const p = this._p ||= new THREE.Vector3(); p.copy(v).project(this.cam); return p.z < 1 && p.z > -1 ? [(p.x * .5 + .5) * this.w, (-p.y * .5 + .5) * this.h, p.z] : null; }
   heading() { const d = this._d ||= new THREE.Vector3(); this.cam.getWorldDirection(d); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; }

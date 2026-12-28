@@ -99,6 +99,8 @@ dialog{border:1px solid var(--line);background:var(--solid);color:var(--ink);bor
 .days{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}.days .field{width:130px}.dayb{display:grid;gap:8px}.dayb strong{font:700 19px/1.25 "Red Hat Display"}.dayb p{margin:0;color:var(--dim);font-size:15px}
 .stops .end strong{color:var(--mint)}.stops .end{align-items:center}
 
+.ki{width:60px;height:44px;border-radius:7px;display:grid;place-items:center;background:rgba(190,220,235,.1);color:#c4dce6}.ki svg{width:24px;height:24px}.row.gc .end{align-self:center}.list h2.gh{padding-top:16px;border-top:1px solid var(--line);margin-top:10px}.mor{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 10px 0 80px;border-radius:10px;color:var(--dim);font-size:15px;text-align:left}.mor:hover{background:rgba(70,240,170,.08);color:var(--ink)}.mor svg{width:16px;height:16px;flex:none}
+.lb.gd{border-color:rgba(190,220,235,.4);font-weight:600}.lb.gd:hover,.lb.gd.hot{background:#c4dce6;color:#06201b}#card .lead,#card .alert,#card .fine,#card section h3{margin:0}#card section:not(.nowb){display:grid;gap:14px}#card .wide{grid-column:1/-1}
 /* Gerakan: butang memberi respons apabila ditekan, dialog masuk dan keluar dengan lembut */
 .pill,.full,.btn,.seg button{transition:transform .12s ease-out,background-color .15s,border-color .15s,color .15s}.pill:active,.full:active,.btn:active,.seg button:active{transform:scale(.97)}
 dialog,dialog::backdrop{opacity:0;transition:opacity .18s ease-out,transform .18s ease-out,overlay .18s allow-discrete,display .18s allow-discrete}dialog{transform:translateY(10px)}dialog:not([open]){pointer-events:none}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}

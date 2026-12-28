@@ -1,7 +1,7 @@
 // Kandungan panduan. Setiap teks: [Bahasa Melayu, English].
 // m: [x, z, putaran] model dalam kawasan. views: [nama, x, y, z, pandang x, y, z] dalam koordinat model.
-// drone: [jarak, tinggi sasaran, yaw relatif, pitch]. Fakta disemak 26 Disember 2026; rujuk `src`.
-export const CHECKED = ['26 Disember 2026', '26 December 2026'];
+// drone: [jarak, tinggi sasaran, yaw relatif, pitch]. Fakta disemak 28 Disember 2026; rujuk `src`.
+export const CHECKED = ['28 Disember 2026', '28 December 2026'];
 export const PLACES = [
   {
     id: 'pasar-siti-khadijah', name: ['Pasar Besar Siti Khadijah', 'Siti Khadijah Market'], short: ['Pasar Siti Khadijah', 'Siti Khadijah Market'], town: 'Kota Bharu', area: 'kota', ll: [6.13008, 102.23925], q: 'Pasar Besar Siti Khadijah Kota Bharu',
@@ -224,6 +224,83 @@ export const PLACES = [
     status: ['warn', ['Tiada pengesahan rasmi tentang status laluan mendaki. Elakkan mendaki ketika hujan kerana batu licin dan gua boleh dinaiki air.', 'No official word on the trail status was found. Do not climb in the rain, as the rock is slippery and caves can take in water.']],
     src: [['Libur', 'https://www.libur.com.my/stesen-kereta-api-lama-gua-musang-saksi-perjalanan-jungle-railway-yang-penuh-sejarah/'], ['Wikipedia', 'https://en.wikipedia.org/wiki/Gua_Musang_railway_station'], ['Libur (mendaki)', 'https://www.libur.com.my/train-to-gua-musang-trip-hiking-santai-hujung-minggu-di-bukit-gua-musang-kelantan/']],
   },
+  {
+    id: 'gunung-reng', wet: 1, noSv: 1, name: ['Gunung Reng', 'Gunung Reng'], town: 'Jeli', area: 'reng', ll: [5.71556, 101.74639], q: 'Gunung Reng Batu Melintang Jeli',
+    m: [-110, 72, 0], drone: [250, 26, .55, .3, 0], hour: 16.5, min: 60,
+    views: [[['Gerbang gua', 'Cave gateway'], 9, 1.7, 9, -28, 5, -30], [['Dalam gua', 'Inside the cave'], -33.5, 1.7, -38.5, 0, 2.6, 4], [['Tepi Sungai Pergau', 'By the Pergau River'], 12, 2.4, 58.6, -60, 5, 30]],
+    pins: [[-28, 14, -34, ['Mulut gua besar di kaki bukit. Kajian geologi mencatat kira kira 69 gua, 29 daripadanya boleh dilalui berjalan kaki.', 'The big cave mouth at the foot of the hill. A geology study counts about 69 caves, 29 of them walkable.']], [15, 7, 18, ['Arca keris Pusaka Puteri Saadong, tempat bergambar yang popular.', 'The Pusaka Puteri Saadong kris sculpture, a favourite photo spot.']]],
+    lead: ['Bukit batu kapur yang berdiri sendirian di tengah lembah, di tepi Lebuhraya Timur Barat. Kaya dengan gua dan cerita Puteri Saadong.', 'A lone limestone hill standing in the valley beside the East West Highway, full of caves and tales of Puteri Saadong.'],
+    facts: [[['Tinggi', 'Height'], ['256 m hingga kira kira 300 m, sumber berbeza', '256 m to about 300 m, sources differ']], [['Gua', 'Caves'], ['Kira kira 69, dengan 29 boleh dilalui', 'About 69, of which 29 are walkable']], [['Dari pekan Jeli', 'From Jeli town'], ['Kira kira 15 km, di Batu Melintang', 'About 15 km, at Batu Melintang']]],
+    tips: [['Bawa lampu suluh dan kasut bertapak kasar. Masuk gua dengan pemandu tempatan sahaja.', 'Bring a torch and shoes with grip. Enter the caves only with a local guide.'], ['Datang menjelang senja untuk melihat kelawar keluar dari gua.', 'Come towards dusk to watch the bats leave the caves.'], ['Masjid Gunung Reng di sebelahnya sesuai untuk berhenti solat dan ke tandas.', 'The mosque next door is a handy stop for prayers and toilets.']],
+    status: ['ok', ['Taman di kaki bukit terbuka. Waktu rasmi dan bayaran tidak ditemui dalam sumber, jadi tanya Majlis Daerah Jeli jika membawa kumpulan besar.', 'The park at the foot of the hill is open. No official hours or fees were found, so ask the Jeli District Council if you bring a large group.']],
+    src: [['Thalhah', 'https://thalhah.my/tarikan/gunung-reng'], ['Kajian geologi Gunung Reng', 'https://gtg.webhost.uoradea.ro/PDF/GTG-1-2015/3_159_Adriansyah.pdf'], ['Wikipedia', 'https://ms.wikipedia.org/wiki/Gunung_Reng']],
+  },
+  {
+    id: 'bukit-bakar', wet: 1, o: [480, 1080], h: ['Waktu 8 pagi hingga 6 petang', 'Hours 8 am to 6 pm'], noSv: 1, name: ['Hutan Lipur Bukit Bakar', 'Bukit Bakar Forest Park'], short: ['Bukit Bakar', 'Bukit Bakar'], town: 'Machang', area: 'bakar', ll: [5.72, 102.26], q: 'Hutan Lipur Bukit Bakar Machang',
+    m: [36, 136, 0], drone: [120, 6, .5, .5, 0], hour: 10, min: 90,
+    views: [[['Kolam mandi', 'Bathing pool'], -14, 1.9, 6, 3, -.6, 12], [['Jambatan gantung', 'Suspension bridge'], 2, 5.4, -33, -3, -1.6, 14], [['Pintu gerbang', 'Park gateway'], -254, 1.7, -150, -243, 2.4, -138]],
+    pins: [[4, 4, 11, ['Empangan konkrit rendah membentuk kolam mandi. Air Sungai Baka naik cepat selepas hujan di hulu.', 'Low concrete weirs form the pools. The Baka River rises fast after rain upstream.']], [2, 8, -33, ['Jambatan gantung menghubungkan kawasan rehat dengan denai hutan.', 'The suspension bridge links the picnic area to the forest trails.']]],
+    lead: ['Taman eko rimba tertua di Machang: sungai berjeram, kolam mandi bertangga, wakaf dan denai ke puncak.', 'The oldest forest park in Machang: a rocky river, stepped bathing pools, rest huts and a trail to the summit.'],
+    facts: [[['Dibuka', 'Opened'], ['1975, seluas 3.14 hektar', '1975, covering 3.14 hectares']], [['Waktu', 'Hours'], ['8 pagi hingga 6 petang', '8 am to 6 pm']], [['Masuk', 'Entry'], ['Percuma menurut sumber, sediakan sedikit tunai', 'Free according to sources, but carry small cash']]],
+    tips: [['Naik ke tebing serta merta jika air bertukar keruh atau bunyi sungai berubah.', 'Leave the water at once if it turns muddy or the river sounds different.'], ['Pendakian ke puncak kira kira 616 m perlukan kasut yang baik, air dan pemandu.', 'The hike to the summit, about 616 m, needs good shoes, water and a guide.'], ['Mahu berkhemah? Mohon kebenaran bertulis Jabatan Perhutanan dahulu.', 'Planning to camp? Get written permission from the Forestry Department first.']],
+    status: ['warn', ['Elakkan mandi sungai semasa monsun, November hingga Februari, dan selepas hujan lebat.', 'Avoid river bathing in the monsoon, November to February, and after heavy rain.']],
+    src: [['Majlis Daerah Machang', 'https://mdmachang.kelantan.gov.my/index.php?catid=190&id=416&view=article'], ['Tahan Outdoor', 'https://www.tahanoutdoor.com/blogs/camping/bukit-bakar-hikers-guide'], ['Wikipedia', 'https://ms.wikipedia.org/wiki/Hutan_Lipur_Bukit_Bakar']],
+  },
+  {
+    id: 'menara-condong', noSv: 1, name: ['Menara Condong Masjid Pulai Chondong', 'Leaning Minaret of Pulai Chondong'], short: ['Menara Condong', 'Leaning Minaret'], town: 'Machang', area: 'condong', ll: [5.85888, 102.22815], q: 'Masjid Mukim Tok Pulai Chondong Machang',
+    m: [0, 0, 0], drone: [58, 8, .75, .24, 0], hour: 9.5, min: 40, mosque: 1,
+    views: [[['Kaki menara', 'Foot of the tower'], 8, 1.7, 5, 0, 8.6, -.6], [['Dari sisi, lihat condongnya', 'Side view of the lean'], 21, 1.7, -1, 0, 8.4, -.6], [['Halaman masjid lama', 'Old mosque yard'], 1, 1.7, 25, -5, 6.5, 0]],
+    pins: [[0, 19.4, -1, ['Menara lapan segi daripada papan cengal, 57 kaki tinggi dan condong ke utara. Titik hijau menunjukkan garis tegak.', 'An eight sided cengal plank minaret, 57 feet tall and leaning north. The green dots mark a true vertical.']], [-14, 9, 9, ['Masjid lama dengan dinding berlubang angin. Penduduk masih menggunakannya.', 'The old mosque with pierced ventilation walls, still used by villagers.']]],
+    lead: ['Menara kayu cengal yang condong sejak lebih 160 tahun dahulu, peninggalan ulama Tok Pulai Chondong.', 'A cengal wood minaret that has been leaning for more than 160 years, the legacy of the scholar Tok Pulai Chondong.'],
+    facts: [[['Dibina', 'Built'], ['Sekitar 1856 hingga 1857', 'Around 1856 to 1857']], [['Tinggi', 'Height'], ['57 kaki atau 17.3 m, 25 anak tangga', '57 feet or 17.3 m, with 25 steps']], [['Masuk', 'Entry'], ['Percuma, jangan panjat menara', 'Free, do not climb the tower']]],
+    tips: [['Berdiri di sebelah timur atau barat menara supaya condongnya jelas dalam gambar.', 'Stand to the east or west of the tower so the lean shows clearly in photos.'], ['Pakai pakaian sopan dan elakkan waktu solat, terutama tengah hari Jumaat.', 'Dress modestly and avoid prayer times, especially Friday noon.'], ['Cari nama Masjid Mukim Tok Pulai Chondong dalam aplikasi peta. Titik kami ialah anggaran.', 'Search for Masjid Mukim Tok Pulai Chondong in your map app. Our pin is approximate.']],
+    status: ['ok', ['Masih digunakan sebagai masjid. Kedudukan menara dalam peta ini anggaran, jadi sahkan arah dengan penduduk Kampung Surau.', 'Still a working mosque. The tower position on this map is approximate, so confirm directions with Kampung Surau residents.']],
+    src: [['Sinar Harian', 'https://www.sinarharian.com.my/article/187107/edisi/kayu-cengal-jadi-dinding-menara-masjid-tok-pulai-chondong'], ['JAKIM', 'https://masjid.islam.gov.my/maklumatDetailMS/1/0303018'], ['Thalhah', 'https://thalhah.my/tarikan/menara-condong-masjid-tok-pulai-chondong']],
+  },
+  {
+    id: 'lojing', wet: 1, noSv: 1, name: ['Tanah Tinggi Lojing dan Rafflesia', 'Lojing Highlands and Rafflesia'], short: ['Tanah Tinggi Lojing', 'Lojing Highlands'], town: 'Lojing', area: 'lojing', ll: [4.6749, 101.4871], q: 'Eco R&R Lojing Highlands',
+    m: [300, 500, 0], drone: [170, 6, -.45, .52, 20], hour: 9.5, min: 120,
+    views: [[['Bunga Rafflesia', 'Rafflesia bloom'], -58.95, 1.05, -8.35, -59.75, -.8, -7.45], [['Anjung kabus', 'Misty lookout'], -32, 1.95, 7, -90, -3, 2], [['Eco R&R', 'Eco R&R stalls'], 20, 1.75, -26, 32, 1, 10]],
+    pins: [[-59.8, 1.6, -7.4, ['Rafflesia kerrii boleh mencecah kira kira 90 cm dan hanya kembang 5 hingga 7 hari. Bunga ini di dalam hutan dengan pemandu Orang Asli, bukan di tepi R&R seperti dalam model.', 'Rafflesia kerrii can reach about 90 cm and blooms for only 5 to 7 days. The real flowers are in the forest with an Orang Asli guide, not beside the R&R as modelled.']], [34, 9, -8, ['Deretan kios hasil tanah tinggi, surau, tandas dan motel kecil di Pos Brooke.', 'Highland produce stalls, a prayer room, toilets and a small motel at Pos Brooke.']]],
+    lead: ['Hujung barat Kelantan yang sejuk dan berkabus, bersebelahan Cameron Highlands, rumah kepada bunga terbesar di dunia.', 'The cool, misty western end of Kelantan beside Cameron Highlands, home to the largest flower in the world.'],
+    facts: [[['Ketinggian', 'Elevation'], ['610 m hingga 1,500 m, 18 hingga 25°C', '610 m to 1,500 m, 18 to 25°C']], [['Rafflesia', 'Rafflesia'], ['Perlu pemandu Temiar, pakej kira kira RM140 seorang', 'Needs a Temiar guide, packages about RM140 a person']], [['Dari bandar Gua Musang', 'From Gua Musang town'], ['Kira kira 80 km melalui FT185', 'About 80 km on route FT185']]],
+    tips: [['Telefon pemandu dahulu. Tiada musim kembang yang tetap, jadi tanya sama ada ada bunga minggu itu.', 'Call a guide first. There is no fixed bloom season, so ask if anything is open that week.'], ['Isi minyak di Gua Musang dan elakkan memandu malam kerana kabus.', 'Fill up in Gua Musang and avoid driving at night because of fog.'], ['Jangan pijak kudup atau sentuh bunga. Satu kudup mengambil masa berbulan bulan.', 'Never step on buds or touch the flower. A single bud takes many months to grow.']],
+    status: ['warn', ['Jalan tanah tinggi ini mudah runtuh. Lubang benam pernah menutup FT185 pada Disember 2024 dan sudah dibaiki. Semak keadaan jalan semasa hujan.', 'This highland road is prone to slips. A sinkhole closed FT185 in December 2024 and has been repaired. Check road conditions in wet weather.']],
+    src: [['RTM', 'https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/lojing-highlands-destinasi-percutian-alam-semula-jadi-seisi-sekeluarga/'], ['Kajian Rafflesia Lojing', 'https://doi.org/10.4236/ijg.2014.58074'], ['The Star', 'https://www.thestar.com.my/metro/metro-news/2025/05/24/mega-malodorous-jewel-of-our-jungles']],
+  },
+  {
+    id: 'pulau-suri', noSv: 1, wet: 1, dock: [6.18835, 102.22869], name: ['Pasar Terapung Pulau Suri', 'Pulau Suri Floating Market'], short: ['Pulau Suri', 'Pulau Suri'], town: 'Tumpat', area: 'suri', ll: [6.216277, 102.22289], q: 'Pasar Terapung Pulau Suri Tumpat', o: [480, 1020, [0, 1, 2, 3, 4]],
+    m: [0, 0, 0], drone: [110, 4, .35, .4, 6], hour: 10, min: 90,
+    views: [[['Pelantar pasar', 'Market boardwalk'], -8, 2.7, 3.6, 24, 2.2, 15], [['Dari perahu', 'From a boat'], 12, 1.9, 24, 14, 2, 6], [['Papan alu aluan', 'Welcome sign'], 49.5, 1.7, 15.5, 47.5, 2.6, 6]],
+    pins: [[2, 5.6, 8, ['Peniaga menjual terus dari sampan yang berderet di tepi pelantar.', 'Traders sell straight from sampans lined up along the boardwalk.']], [30, 5.8, 20, ['Cuba lokan bakar, ketupat sotong dan kerabu nipah.', 'Try grilled lokan clams, stuffed squid and nipah palm salad.']]],
+    lead: ['Pasar di atas air di sebuah pulau kecil kuala Sungai Kelantan. Perjalanan bot ke sana separuh daripada keseronokannya.', 'A market on the water at a small island in the Kelantan River delta. The boat ride is half the fun.'],
+    facts: [[['Hari', 'Days'], ['Jumaat dan Sabtu, lebih kurang 8 pagi hingga 5 petang', 'Friday and Saturday, about 8 am to 5 pm']], [['Bot', 'Boat'], ['Jeti Kuala Besar kira kira RM3, Jeti Kok Majid kira kira RM5', 'Kuala Besar jetty about RM3, Kok Majid jetty about RM5']], [['Dibuka', 'Opened'], ['17 September 2016', '17 September 2016']]],
+    tips: [['Arah dan masa memandu dalam app ini menuju ke Jeti Kok Majid, kemudian naik bot. Sabtu pagi paling meriah.', 'Directions and driving times in this app go to Kok Majid jetty, then you take a boat. Saturday morning is liveliest.'], ['Bawa wang tunai kecil. Kad dan QR belum tentu diterima.', 'Bring small cash. Cards and QR may not be accepted.'], ['Pastikan semua tetamu memakai jaket keselamatan dalam bot.', 'Make sure every guest wears a life jacket on the boat.']],
+    status: ['warn', ['Buka Jumaat dan Sabtu sahaja. Bot mungkin tidak bergerak waktu ribut atau air besar, jadi telefon jeti dahulu.', 'Open Friday and Saturday only. Boats may stop in storms or high water, so call the jetty first.']],
+    src: [['Utusan Malaysia', 'https://www.utusan.com.my/nasional/2025/03/pasar-terapung-nyawa-kepulauan-tumpat/'], ['The Sun', 'https://thesun.my/news/malaysia-news/upgrading-of-pulau-suri-floating-market-completed-ecerdc-gb12461755/'], ['Salaam Suites', 'https://www.salaamsuites.com/blog/pasar-terapung-pulau-suri-pulau-suri-floating-market-kota-bharu']],
+  },
+  {
+    id: 'masjid-brunei', noSv: 1, name: ['Masjid Brunei Darussalam, Danau Tok Uban', 'Brunei Darussalam Mosque, Tok Uban Lake'], short: ['Masjid Brunei', 'Brunei Mosque'], town: 'Pasir Mas', area: 'brunei', ll: [5.9346, 102.12986], q: 'Masjid Brunei Darussalam Tok Uban Pasir Mas',
+    m: [-3, 8, -.29], drone: [92, 9, -.75, .26, 0], hour: 17.2, min: 40, mosque: 1,
+    views: [[['Jeti tasik', 'Lake jetty'], -33.5, 2.9, 2.6, -4, 9, 0], [['Halaman masuk', 'Entrance yard'], 31, 1.7, 5, 4, 8, 1], [['Teres mengadap tasik', 'Lakeside terrace'], -16, 2.85, 13, -50, 3, -12]],
+    pins: [[-3.6, 25, 0, ['Kubah berbentuk bawang. Kira kira dua pertiga bangunan ini berdiri di atas air.', 'The onion shaped dome. About two thirds of the building stands over the water.']], [-70, 6, -40, ['Ladang solar terapung di Danau Tok Uban, berkapasiti kira kira 98 MWp.', 'The floating solar farm on Tok Uban Lake, about 98 MWp in capacity.']]],
+    lead: ['Masjid putih di atas tasik, hadiah Sultan Brunei. Cantik waktu petang apabila bayangnya jatuh ke air.', 'A white mosque over the lake, a gift from the Sultan of Brunei. Loveliest late in the day when it mirrors in the water.'],
+    facts: [[['Dirasmikan', 'Opened'], ['23 Januari 1992', '23 January 1992']], [['Muatan', 'Capacity'], ['Kira kira 200 jemaah', 'About 200 worshippers']], [['Masuk', 'Entry'], ['Percuma, di luar waktu solat', 'Free, outside prayer times']]],
+    tips: [['Pakai pakaian menutup aurat. Bawa selendang untuk tetamu wanita.', 'Dress modestly and bring scarves for women guests.'], ['Ada sekolah tahfiz di sebelah. Pastikan kumpulan tidak bising.', 'There is a tahfiz school next door, so keep the group quiet.'], ['Gabungkan dengan Wat Uttamaram dan Rantau Panjang untuk separuh hari.', 'Combine it with Wat Uttamaram and Rantau Panjang for a half day.']],
+    status: ['ok', ['Terbuka kepada pelawat di luar waktu solat. Minta izin petugas sebelum masuk ke dewan solat.', 'Open to visitors outside prayer times. Ask staff before entering the prayer hall.']],
+    src: [['Wikipedia', 'https://ms.wikipedia.org/wiki/Masjid_Brunei_Darussalam'], ['Thalhah', 'https://thalhah.my/tarikan/masjid-brunei-darussalam-masjid-terapung']],
+  },
+  {
+    id: 'tok-bali', sea: 1, noSv: 1, name: ['Pantai dan Muara Tok Bali', 'Tok Bali Beach and Estuary'], short: ['Tok Bali', 'Tok Bali'], town: 'Pasir Puteh', area: 'bali', ll: [5.9, 102.4785], q: 'Pantai Tok Bali Pasir Puteh',
+    m: [330, 140, 0], drone: [230, 6, -.55, .3, 0], hour: 17.3, min: 60,
+    views: [[['Pantai kasuarina', 'Casuarina beach'], 49, 1.95, -4, -4, 2, -84], [['Pemecah ombak', 'Breakwater'], 292, 3.7, 80, 352, 5, 66], [['Jeti nelayan', 'Fishing jetty'], 556, 3, 363, 522, 4, 372]],
+    pins: [[354, 11, 66, ['Lampu di hujung pemecah ombak menandakan muara Sungai Semerak.', 'The light at the end of the breakwater marks the mouth of the Semerak River.']], [540, 12, 355, ['Pelabuhan perikanan yang aktif. Bot ke Pulau Perhentian turut bertolak dari Tok Bali.', 'A busy fishing port. Boats to the Perhentian Islands also leave from Tok Bali.']]],
+    lead: ['Pantai panjang berteduh kasuarina di sebelah pelabuhan nelayan, juga satu daripada pintu ke Pulau Perhentian.', 'A long casuarina shaded beach beside a fishing port, and one of the gateways to the Perhentian Islands.'],
+    facts: [[['Terkenal dengan', 'Known for'], ['Pelabuhan ikan dan ikan bakar', 'Fishing port and grilled fish']], [['Dari stesen ECRL Pasir Puteh', 'From Pasir Puteh ECRL station'], ['Kira kira 20 km', 'About 20 km']], [['Masuk', 'Entry'], ['Percuma', 'Free']]],
+    tips: [['Datang pagi untuk melihat bot memunggah ikan, atau petang untuk pantai.', 'Come in the morning to see boats unload, or late in the day for the beach.'], ['Bot ke Perhentian biasanya berhenti waktu monsun. Sahkan jadual dahulu.', 'Perhentian boats usually stop in the monsoon. Confirm the schedule first.'], ['Jangan berdiri di pemecah ombak ketika ombak besar.', 'Stay off the breakwater when the waves are big.']],
+    status: ['warn', ['Musim monsun, November hingga Mac: ombak besar dan arus kuat. Jangan mandi laut.', 'Monsoon season, November to March: big waves and strong currents. No swimming.']],
+    src: [['ECRL', 'https://www.ecrlmalaysia.com/pasir-puteh/travel/tok-bali-beach-fishing-jetty/'], ['Encik Hotel', 'https://encikhotel.com/pasir-puteh/tempat-menarik/']],
+  },
 ];
 // Masa memandu antara tempat dan gerai: legs.js
 export { leg } from './legs.js';
@@ -235,4 +312,10 @@ export const PRESETS = [
   { name: ['Sempadan dan jambatan lama', 'The border and the old bridge'], start: '08:30', ids: ['masjid-beijing', 'jambatan-guillemard', 'masjid-kampung-laut'] },
   { name: ['Matahari terbit di Bachok', 'Sunrise in Bachok'], start: '07:00', ids: ['pantai-irama', 'masjid-kampung-laut', 'pasar-siti-khadijah', 'istana-jahar'] },
   { name: ['Ke selatan, Kuala Krai dan Gua Musang', 'South to Kuala Krai and Gua Musang'], start: '08:00', ids: ['jambatan-guillemard', 'tangga-krai', 'gua-musang'] },
+  { name: ['Pasir Mas: tasik, kuil dan sempadan', 'Pasir Mas: lake, temple and border'], start: '09:00', ids: ['masjid-brunei', 'wat-uttamaram', 'masjid-beijing', 'rantau-panjang'] },
+  { name: ['Machang: menara, air panas dan hutan', 'Machang: minaret, hot spring and forest'], start: '09:00', ids: ['menara-condong', 'bukit-bakar', 'cek-mek-molek', 'tok-bok'] },
+  { name: ['Jeli dan kaki Gunung Reng', 'Jeli and the foot of Gunung Reng'], start: '08:30', ids: ['gunung-reng', 'air-panas-jeli', 'lata-renyok'] },
+  { name: ['Sabtu di pasar terapung', 'A Saturday at the floating market'], start: '08:30', ids: ['pulau-suri', 'wat-pikulthong', 'wat-photivihan', 'muzium-wau'] },
+  { name: ['Pasir Puteh ke Tok Bali', 'Pasir Puteh to Tok Bali'], start: '09:00', ids: ['jeram-pasu', 'tok-bali'] },
+  { name: ['Dingin di Lojing', 'Cool air in Lojing'], start: '09:30', ids: ['lojing'] },
 ];

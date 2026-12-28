@@ -8,6 +8,7 @@ const PLACE = {
   'istana-batu': { bandar: .4, kampung: .55 }, 'bank-kerapu': { bandar: .6, kampung: .3 }, 'kampung-kraftangan': { bandar: .3, kampung: .5, kedai: .22 }, 'wat-photivihan': { kampung: .85 }, 'wat-machimmaram': { kampung: .85 }, 'wat-mai-suwankhiri': { kampung: .85 },
   'pantai-sri-tujuh': { ombak: 1, kampung: .2 }, 'masjid-beijing': { bandar: .4, kampung: .5 }, 'masjid-kampung-laut': { kampung: .85, air: .1 }, 'pantai-irama': { ombak: 1, kampung: .15 }, 'jeram-pasu': { air: 1, kampung: .4 },
   'jambatan-guillemard': { kampung: .7, air: .22 }, 'tangga-krai': { kampung: .55, air: .22, bandar: .2 }, 'air-terjun-jelawang': { air: .9, kampung: .45 }, 'gua-musang': { kampung: .85, bandar: .15 },
+  'gunung-reng': { kampung: .75, air: .3 }, 'bukit-bakar': { air: .95, kampung: .45 }, 'menara-condong': { kampung: .8 }, lojing: { kampung: .8, bandar: .1 }, 'pulau-suri': { pasar: .55, air: .3, goreng: .25, kampung: .3 }, 'masjid-brunei': { kampung: .6, air: .3 }, 'tok-bali': { ombak: 1, kampung: .15 },
 };
 const KIND = { pasar: { pasar: .8, goreng: .2 }, warung: { kedai: .7, goreng: .3 }, restoran: { kedai: .8, goreng: .2 }, kopitiam: { kedai: .95, goreng: .1 }, medan: { kedai: .85, pasar: .25, goreng: .3 }, gerai: { kedai: .3, goreng: .5 }, pantai: { kedai: .25, goreng: .4 }, rumah: { goreng: .4, kedai: .12 } };
 const ENV = { b: { bandar: .3 }, k: { kampung: .5 }, p: { ombak: .75 }, s: { kampung: .4, air: .12, bandar: .15 } };
@@ -20,7 +21,7 @@ export function blend({ place, dish, mode, hour, rain, indoor, flying }) {
   if (dish) { add({ kedai: .3, goreng: HOT[dish] ?? 0 }); return m; }
   if (!place) { add({ kampung: .22 }); return m; }
   const x = place.spot && SPOTS[place.spot], min = hour * 60, up = mode === 'drone';
-  const open = x ? !x.o || (min >= x.o[0] && min <= x.o[1]) || min + 1440 <= x.o[1] : place.id !== 'pasar-siti-khadijah' || hour >= 7 && hour < 18.5; // orang ramai hanya ketika dibuka
+  const open = x ? !x.o || (min >= x.o[0] && min <= x.o[1]) || min + 1440 <= x.o[1] : place.o ? min >= place.o[0] && min <= place.o[1] : place.id !== 'pasar-siti-khadijah' || hour >= 7 && hour < 18.5; // orang ramai hanya ketika dibuka
   if (x) { add(KIND[place.kind], open ? 1 : .12); add(ENV[LOOK[place.spot][3]]); } else { add(PLACE[place.id] || { kampung: .7 }); if (!open) m.pasar *= .1; }
   const n = clamp(hour < 12 ? (6.9 - hour) / .7 : (hour - 18.9) / .7); if (n) { const k = m.kampung || 0; m.malam = Math.max(k, .25) * n * .8; m.kampung = k * (1 - n); if (m.bandar) m.bandar *= 1 - n * .55; }
   for (const q in m) m[q] *= up ? .3 : indoor && /ombak|bandar|kampung|malam/.test(q) ? .55 : 1;
